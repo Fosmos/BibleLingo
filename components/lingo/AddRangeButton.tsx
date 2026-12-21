@@ -14,15 +14,14 @@ interface AddRangeButtonProps {
   tone?: "green" | "blue" | "white";
 }
 
-// Adds a range to My verses, then opens it.
+// Adds a range to My verses (one passage per chapter), then opens it.
 export function AddRangeButton({ book, start, end, label = "Add to my verses", tone = "green" }: AddRangeButtonProps) {
   const router = useRouter();
   const [state, setState] = useState<"idle" | "adding" | "error">("idle");
   const add = async () => {
     setState("adding");
     try {
-      const id = await addRangeToLibrary(book, start, end);
-      router.push(`/passage/${id}`);
+      router.push(await addRangeToLibrary(book, start, end));
     } catch {
       setState("error");
     }

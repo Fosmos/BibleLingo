@@ -27,7 +27,7 @@ export function SuggestionList({ items }: SuggestionListProps) {
               onClick={async () => {
                 setAdding(label);
                 try {
-                  router.push(`/passage/${await addRangeToLibrary(item.book, item.start, item.end)}`);
+                  router.push(await addRangeToLibrary(item.book, item.start, item.end));
                 } catch {
                   setAdding(null);
                 }

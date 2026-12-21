@@ -35,7 +35,7 @@ export function AddKnownButton({ book, start, end }: AddKnownButtonProps) {
     setAdding(phase);
     setFailed(false);
     try {
-      router.push(`/passage/${await addRangeToLibrary(book, start, end, phase)}`);
+      router.push(await addRangeToLibrary(book, start, end, phase));
     } catch {
       setAdding(null);
       setFailed(true);
