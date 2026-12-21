@@ -4,7 +4,8 @@ import { useEffect, type ReactNode } from "react";
 import { useAuthStore } from "@/store/useAuthStore";
 import { AUTH_REQUIRED } from "@/lib/authConfig";
 import { ProgressInitializer } from "@/components/gamification/ProgressInitializer";
-import { BottomTabBar } from "@/components/ui/BottomTabBar";
+import { LingoTabBar } from "@/components/lingo/LingoTabBar";
+import { usePathname } from "next/navigation";
 import { AuthScreen } from "@/components/auth/AuthScreen";
 import { PathCompleteCelebration } from "@/components/gamification/PathCompleteCelebration";
 import { useIsLessonSessionActive } from "@/store/useLessonSessionStore";
@@ -26,6 +27,9 @@ export function AuthGate({ children }: AuthGateProps) {
   // bottom, so the tab bar underneath would just sit in the way of / behind it — hidden for
   // the duration of that one session rather than always present.
   const lessonSessionActive = useIsLessonSessionActive();
+  // Learn and Review fill the screen on their own.
+  const pathname = usePathname();
+  const hideTabs = lessonSessionActive || pathname.startsWith("/learn") || pathname.startsWith("/review");
 
   useEffect(() => {
     if (hasHydrated) return;
@@ -45,8 +49,8 @@ export function AuthGate({ children }: AuthGateProps) {
   return (
     <>
       <ProgressInitializer />
-      <main className={`flex flex-1 flex-col ${lessonSessionActive ? "" : "pb-28"}`}>{children}</main>
-      {!lessonSessionActive && <BottomTabBar />}
+      <main className="flex flex-1 flex-col">{children}</main>
+      {!hideTabs && <LingoTabBar />}
       <PathCompleteCelebration />
     </>
   );

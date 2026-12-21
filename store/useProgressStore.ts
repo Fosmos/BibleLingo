@@ -100,7 +100,7 @@ export type ProgressStore = UserProgress & ProgressActions & LearnSettingsAction
 // Every write also fires a best-effort sync to the server (see lib/serverStore.ts) for real
 // accounts — never for LOCAL_USER_ID, which every device/origin shares the same constant id
 // for, so syncing it would let different devices stomp on each other's "local" progress.
-function persist(progress: UserProgress): UserProgress {
+export function persist(progress: UserProgress): UserProgress {
   const userId = useAuthStore.getState().currentUserId;
   if (userId) {
     saveProgress(userId, progress);

@@ -12,6 +12,25 @@
   --font-sans: var(--font-figtree);
   --font-serif: var(--font-caprasimo);
   --font-reading: var(--font-figtree);
+  --font-display: var(--font-fredoka);
+  --font-body: var(--font-nunito);
+  --color-lb-blue: #2E5BD8;
+  --color-lb-blue-dark: #1F3F9E;
+  --color-lb-blue-soft: #DCE5FB;
+  --color-lb-blue-ink: #14306F;
+  --color-lb-green: #22A06B;
+  --color-lb-green-dark: #167A50;
+  --color-lb-green-soft: #DFF3E8;
+  --color-lb-sun: #F5A700;
+  --color-lb-sun-soft: #FFF3D1;
+  --color-lb-orange: #E0701F;
+  --color-lb-orange-soft: #FCE6D4;
+  --color-lb-ink: #1C2333;
+  --color-lb-muted: #5B6475;
+  --color-lb-faint: #A9AFBC;
+  --color-lb-ground: #FFFDF8;
+  --color-lb-line: #E6E2D8;
+  --color-lb-chip: #ECE7DC;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -87,3 +106,17 @@ body {
   .quest-twinkle { animation: questTwinkle var(--dur) ease-in-out var(--delay) infinite; }
   .quest-pulse { animation: questPulse 1.8s ease-out infinite; }
 }
+
+/* Overhaul: chunky 3D buttons press down into their shadow. */
+.lb-press { transition: transform .08s, box-shadow .08s; }
+.lb-press:active { transform: translateY(4px); box-shadow: none; }
+
+/* Overhaul: a wrong letter shakes the caret orange (the word stays hidden in review). */
+@keyframes lbWrong {
+  0%, 70% { background: var(--color-lb-orange); }
+  15% { transform: translate(-4px, 0.15em); }
+  35% { transform: translate(4px, 0.15em); }
+  55% { transform: translate(-2px, 0.15em); }
+  100% { background: var(--color-lb-blue); transform: translate(0, 0.15em); }
+}
+.lb-wrong { animation: lbWrong .45s ease-out; }

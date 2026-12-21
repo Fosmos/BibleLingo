@@ -1,14 +1,7 @@
-import { Suspense } from "react";
-import { ReviewChapterScreen } from "@/components/gamification/ReviewChapterScreen";
-import { FetchLoading } from "@/components/ui/FetchStatus";
+import { ReviewSession } from "@/components/lingo/ReviewSession";
 
-// A spaced review in the chapter path view for ranges no path covers (ReviewChapterScreen.tsx).
-export default function ReviewPage() {
-  return (
-    <div className="flex flex-1 flex-col">
-      <Suspense fallback={<FetchLoading label="Loading your review…" />}>
-        <ReviewChapterScreen />
-      </Suspense>
-    </div>
-  );
+// /review reviews every due passage; /review?id=… reviews one passage, due or not.
+export default async function ReviewPage({ searchParams }: PageProps<"/review">) {
+  const { id } = await searchParams;
+  return <ReviewSession passageId={typeof id === "string" ? id : undefined} />;
 }

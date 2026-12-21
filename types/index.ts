@@ -515,6 +515,8 @@ export interface UserProgress {
   // Vespers prompt with "Not tonight" — stops it re-offering again the same calendar day;
   // self-clears the next day since it's compared against, not decremented.
   vespersPromptDismissedDate: string | null;
+  // The overhaul's verse library (see store/libraryActions.ts).
+  library: LibraryState;
 }
 
 // One verse flagged into the Problem Verses bin — see UserProgress.problemVerses above for
@@ -536,4 +538,43 @@ export interface ProblemVerseEntry {
   version: string;
   // ISO timestamp of the review that (most recently) flagged this verse.
   flaggedAt: string;
+}
+
+// ---- Overhaul: the verse library ----
+
+// A verse position inside a book.
+export interface VerseRef {
+  chapter: number;
+  verse: number;
+}
+
+// A passage the reader added. Verses are learned in order from `start`; `learnedCount` of them
+// are known. `srs` is set once the first verse is learned and covers every learned verse.
+export interface LibraryPassage {
+  id: string;
+  book: string;
+  version: string;
+  start: VerseRef;
+  end: VerseRef;
+  verseCount: number;
+  learnedCount: number;
+  srs: SRSState | null;
+  lastAccuracy: number | null;
+  addedAt: string;
+  // Each verse's "chapter:verse" and word count, in order — filled in once the text has loaded.
+  verseWords?: [string, number][];
+}
+
+export interface LibraryState {
+  passages: LibraryPassage[];
+  // The passage the Home "Your new verse" card draws from.
+  currentId: string | null;
+  // Points earned per local day (YYYY-MM-DD): 1 per correct letter, 10 per verse learned.
+  pointsByDay: Record<string, number>;
+  dailyGoal: number;
+  // Settings (missing on libraries saved before they existed — see lib/librarySettings.ts).
+  version?: string;
+  versesPerDay?: number;
+  // New verses learned per local day, for the verses-per-day goal.
+  versesByDay?: Record<string, number>;
 }

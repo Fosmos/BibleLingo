@@ -49,6 +49,7 @@ export function getDefaultProgress(): UserProgress {
     restDayOfWeek: null,
     vespersHour: null,
     vespersPromptDismissedDate: null,
+    library: { passages: [], currentId: null, pointsByDay: {}, dailyGoal: 50 },
   };
 }
 
