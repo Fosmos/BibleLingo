@@ -3,6 +3,7 @@ import { persist, useProgressStore } from "@/store/useProgressStore";
 import { createInitialSRSState, createSeedSRSState, scheduleReview, type SrsPhase } from "@/lib/srs";
 import { todayDateKey } from "@/lib/dateKey";
 import { libraryVersion } from "@/lib/librarySettings";
+import { splitByChapter } from "@/lib/splitPassage";
 
 export const POINTS_PER_VERSE = 10;
 
@@ -91,4 +92,18 @@ export function setTranslation(version: string): void {
 
 export function setVersesPerDay(count: number): void {
   updateLibrary((library) => ({ ...library, versesPerDay: count }));
+}
+
+// Passages saved before ranges were split by chapter become one passage per chapter.
+export function splitMultiChapterPassages(): void {
+  if (!useProgressStore.getState().library.passages.some((p) => splitByChapter(p).length > 1)) return;
+  updateLibrary((library) => {
+    const passages = library.passages.flatMap(splitByChapter);
+    const current = library.passages.find((p) => p.id === library.currentId);
+    if (!current || current.start.chapter === current.end.chapter) return { ...library, passages };
+    // The current passage was split: carry on with its first part that isn't fully learned.
+    const parts = passages.filter((p) => p.book === current.book && p.start.chapter >= current.start.chapter && p.end.chapter <= current.end.chapter);
+    const next = parts.find((p) => p.learnedCount < p.verseCount) ?? parts[0];
+    return { ...library, passages, currentId: next?.id ?? null };
+  });
 }

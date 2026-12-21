@@ -1,34 +1,34 @@
 "use client";
 
 import { useProgressStore } from "@/store/useProgressStore";
-import { passageStatus } from "@/lib/passages";
-import { averageStrength, passageStrength } from "@/lib/strength";
-import { PassageRow } from "@/components/lingo/PassageRow";
+import { BIBLE_BOOKS } from "@/lib/bibleBooks";
+import { learnedVerseWords } from "@/lib/libraryStats";
+import { averageStrength } from "@/lib/strength";
 import { StrengthBadge } from "@/components/lingo/StrengthBadge";
+import { BookChapterList } from "@/components/lingo/BookChapterList";
 
-// Every fully learned passage, weakest first, with its strength.
+// What's memorized: a summary, then the books with memorized verses, opened like Find.
 export function MemorizedTab() {
   const library = useProgressStore((state) => state.library);
-  const memorized = library.passages
-    .filter((passage) => passage.learnedCount > 0 && passage.learnedCount >= passage.verseCount)
-    .sort((a, b) => (passageStrength(a) ?? 0) - (passageStrength(b) ?? 0));
-  if (memorized.length === 0) {
-    return <p className="py-6 text-center font-bold text-lb-muted">Passages you finish learning show up here.</p>;
-  }
-  const verses = memorized.reduce((sum, passage) => sum + passage.learnedCount, 0);
-  const strength = averageStrength(library, memorized);
+  const learned = learnedVerseWords(library.passages);
+  const names = new Set([...learned.keys()].map((key) => key.split("|")[0]));
+  const strength = averageStrength(library);
   return (
     <div className="flex flex-col gap-3">
-      <section className="flex items-center justify-between rounded-2xl bg-lb-green-soft px-4 py-3">
-        <span className="font-display text-lg font-semibold text-lb-green-dark">
-          {memorized.length} passage{memorized.length === 1 ? "" : "s"} · {verses} verse{verses === 1 ? "" : "s"}
-        </span>
-        {strength !== null && <StrengthBadge strength={strength} />}
-      </section>
-      <p className="text-xs font-black tracking-[0.08em] text-lb-muted">WEAKEST FIRST</p>
-      {memorized.map((passage) => (
-        <PassageRow key={passage.id} passage={passage} status={passageStatus(passage)} />
-      ))}
+      {learned.size > 0 && (
+        <section className="flex items-center justify-between rounded-2xl bg-lb-green-soft px-4 py-3">
+          <span className="font-display text-lg font-semibold text-lb-green-dark">
+            {learned.size.toLocaleString()} verse{learned.size === 1 ? "" : "s"}{" "}
+            memorized
+          </span>
+          {strength !== null && <StrengthBadge strength={strength} />}
+        </section>
+      )}
+      <BookChapterList
+        books={BIBLE_BOOKS.filter((book) => names.has(book.name))}
+        known={false}
+        empty="Verses you memorize show up here."
+      />
     </div>
   );
 }

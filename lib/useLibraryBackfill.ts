@@ -4,10 +4,11 @@ import { useEffect } from "react";
 import { useProgressStore } from "@/store/useProgressStore";
 import { loadRangeVerses } from "@/lib/usePassageVerses";
 import { verseWordCounts } from "@/lib/passageWords";
-import { setPassageWords } from "@/store/libraryActions";
+import { setPassageWords, splitMultiChapterPassages } from "@/store/libraryActions";
 
 // Passages saved before word counts existed (or after a translation change) get theirs once
-// their text loads — which also records each chapter's length for the chapters count.
+// their text loads — which also records each chapter's length for the chapters count. Then any
+// passage spanning chapters is split into one per chapter.
 export function useLibraryBackfill(): void {
   const missing = useProgressStore((state) =>
     state.library.passages
@@ -16,7 +17,10 @@ export function useLibraryBackfill(): void {
       .join(","),
   );
   useEffect(() => {
-    if (!missing) return;
+    if (!missing) {
+      splitMultiChapterPassages();
+      return;
+    }
     let cancelled = false;
     (async () => {
       for (const id of missing.split(",")) {

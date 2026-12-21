@@ -33,20 +33,36 @@ export function LearnSession({ passage, verses }: LearnSessionProps) {
   const [finished, setFinished] = useState<Finished | null>(null);
 
   if (finished) {
-    return <LearnDone label={finished.label} points={finished.points} nextHref={finished.more ? `/learn/${passage.id}` : null} onNext={() => {
-      setFinished(null);
-      setRoundIndex(0);
-      setPoints(0);
-    }} />;
+    return (
+      <LearnDone
+        label={finished.label}
+        points={finished.points}
+        nextHref={finished.more ? `/learn/${passage.id}` : null}
+        onNext={() => {
+          setFinished(null);
+          setRoundIndex(0);
+          setPoints(0);
+        }}
+      />
+    );
   }
 
   const learned = Math.min(passage.learnedCount, verses.length - 1);
   const newVerse = verses[learned];
   const previous = verses.slice(0, learned);
-  const previousLabel = previous.length ? rangeLabel(passage.book, verseRef(previous[0]), verseRef(previous[previous.length - 1])) : null;
+  const previousLabel = previous.length
+    ? rangeLabel(
+        passage.book,
+        verseRef(previous[0]),
+        verseRef(previous[previous.length - 1]),
+      )
+    : null;
   const rounds = learnRounds(previousLabel);
   const round = rounds[roundIndex];
-  const text = round.scope === "verse" ? passageWords([newVerse]) : passageWords(verses.slice(0, learned + 1));
+  const text =
+    round.scope === "verse"
+      ? passageWords([newVerse])
+      : passageWords(verses.slice(0, learned + 1));
 
   const bank = (letters: number) => {
     addPoints(letters);
@@ -59,13 +75,21 @@ export function LearnSession({ passage, verses }: LearnSessionProps) {
       return;
     }
     learnNextVerse(passage.id);
-    setFinished({ label: newVerse.reference, points: points + letters + 10, more: learned + 1 < verses.length });
+    setFinished({
+      label: newVerse.reference,
+      points: points + letters + 10,
+      more: learned + 1 < verses.length,
+    });
   };
 
   return (
     <div className="flex min-h-dvh justify-center bg-lb-ground font-body text-lb-ink">
       <div className="flex w-full max-w-md flex-col gap-5 px-4 pt-4">
-        <SessionTopBar progress={roundIndex / rounds.length} label={newVerse.reference} exitHref={`/passage/${passage.id}`} />
+        <SessionTopBar
+          progress={roundIndex / rounds.length}
+          label={newVerse.reference}
+          exitHref={`/passage/${passage.id}`}
+        />
         <LearnRoundView
           key={`${roundIndex}-${attempt}`}
           round={round}

@@ -2,30 +2,27 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { CircleCheck } from "lucide-react";
 import { Screen } from "@/components/lingo/Screen";
-import { LibraryBookList } from "@/components/lingo/LibraryBookList";
-import { MyVersesList } from "@/components/lingo/MyVersesList";
+import { FindPanel } from "@/components/lingo/FindPanel";
 import { MemorizedTab } from "@/components/lingo/MemorizedTab";
 import { ReviewTab } from "@/components/lingo/ReviewTab";
 
-type Tab = "books" | "mine" | "memorized" | "review";
+type Tab = "find" | "memorized" | "review";
 
 const TABS: { id: Tab; label: string }[] = [
-  { id: "books", label: "Books" },
-  { id: "mine", label: "My verses" },
+  { id: "find", label: "Find" },
   { id: "memorized", label: "Memorized" },
   { id: "review", label: "Review" },
 ];
 
+// The Library opens on Find (search and the book list), with what's memorized and what's due
+// on the other tabs.
 export function LibraryScreen() {
-  const [tab, setTab] = useState<Tab>("books");
+  const [tab, setTab] = useState<Tab>("find");
   return (
     <Screen>
       <h1 className="font-display text-[30px] font-semibold">Library</h1>
-      <Link href="/library/find" className="flex h-12 items-center gap-2 rounded-2xl border-2 border-lb-line bg-white px-4 font-bold text-lb-muted">
-        <Search size={20} /> Search any passage
-      </Link>
       <div className="flex gap-1 rounded-2xl bg-lb-chip p-1">
         {TABS.map((item) => (
           <button
@@ -38,8 +35,21 @@ export function LibraryScreen() {
           </button>
         ))}
       </div>
-      {tab === "books" && <LibraryBookList />}
-      {tab === "mine" && <MyVersesList />}
+      {tab === "find" && (
+        <FindPanel
+          known={false}
+          initialQuery=""
+          autoFocus={false}
+          belowSearch={
+            <Link
+              href="/library/find?known=1"
+              className="-mt-2 flex items-center gap-2 self-start text-sm font-black text-lb-green"
+            >
+              <CircleCheck size={18} /> Add verses you already know
+            </Link>
+          }
+        />
+      )}
       {tab === "memorized" && <MemorizedTab />}
       {tab === "review" && <ReviewTab />}
     </Screen>

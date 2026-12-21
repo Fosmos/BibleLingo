@@ -18,6 +18,15 @@ export function ReviewPassage({ passage, onDone }: ReviewPassageProps) {
   if (!verses) return <p className="font-bold text-lb-muted">Loading…</p>;
   const learned = verses.slice(0, Math.max(1, passage.learnedCount));
   const last = learned[learned.length - 1];
-  const label = rangeLabel(passage.book, passage.start, { chapter: last.chapter, verse: last.verseNumber });
-  return <ReviewBoard label={label} text={passageWords(learned)} onDone={(accuracy, letters) => onDone(accuracy, letters, label)} />;
+  const label = rangeLabel(passage.book, passage.start, {
+    chapter: last.chapter,
+    verse: last.verseNumber,
+  });
+  return (
+    <ReviewBoard
+      label={label}
+      text={passageWords(learned)}
+      onDone={(accuracy, letters) => onDone(accuracy, letters, label)}
+    />
+  );
 }

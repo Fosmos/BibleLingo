@@ -21,21 +21,38 @@ export function NewVerseCard({ passage }: NewVerseCardProps) {
   return (
     <section className="flex flex-col gap-3 rounded-3xl border-2 border-lb-line bg-white p-5">
       <div className="flex items-center justify-between">
-        <p className="text-xs font-black tracking-[0.08em] text-lb-blue">{done ? "TODAY'S VERSES ARE DONE" : "YOUR NEW VERSE"}</p>
+        <p className="text-xs font-black tracking-[0.08em] text-lb-blue">
+          {done ? "TODAY'S VERSES ARE DONE" : "YOUR NEW VERSE"}
+        </p>
         <p className="text-xs font-black text-lb-muted">
           {Math.min(today, goal)}/{goal} today
         </p>
       </div>
-      <Link href={`/passage/${passage.id}`} className="font-display text-[26px] font-semibold leading-tight">
+      <Link
+        href={`/passage/${passage.id}`}
+        className="font-display text-[26px] font-semibold leading-tight"
+      >
         {next?.reference ?? "Loading…"}
       </Link>
-      <p className={`line-clamp-4 text-lg font-bold leading-relaxed ${done ? "text-lb-faint" : "text-lb-ink"}`}>{next?.text ?? ""}</p>
+      <p
+        className={`line-clamp-4 text-lg font-bold leading-relaxed ${done ? "text-lb-faint" : "text-lb-ink"}`}
+      >
+        {next?.text ?? ""}
+      </p>
       {done ? (
-        <ChunkyButton tone="white" href={`/learn/${passage.id}`} disabled={!next}>
+        <ChunkyButton
+          tone="white"
+          href={`/learn/${passage.id}`}
+          disabled={!next}
+        >
           Learn one more
         </ChunkyButton>
       ) : (
-        <ChunkyButton tone="blue" href={`/learn/${passage.id}`} disabled={!next}>
+        <ChunkyButton
+          tone="blue"
+          href={`/learn/${passage.id}`}
+          disabled={!next}
+        >
           Memorize
         </ChunkyButton>
       )}

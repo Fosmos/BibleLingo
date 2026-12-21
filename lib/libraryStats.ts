@@ -11,7 +11,7 @@ export interface LibraryStats {
 
 // Learned verses as "book|chapter:verse" → word count. A verse counts once even when passages
 // overlap; a passage whose text hasn't loaded yet is listed from its own range (words unknown).
-function learnedVerseWords(passages: LibraryPassage[]): Map<string, number> {
+export function learnedVerseWords(passages: LibraryPassage[]): Map<string, number> {
   const learned = new Map<string, number>();
   passages.forEach((passage) => {
     if (passage.verseWords) {

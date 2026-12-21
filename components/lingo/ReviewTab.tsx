@@ -1,49 +1,35 @@
 "use client";
 
-import Link from "next/link";
 import { useProgressStore } from "@/store/useProgressStore";
-import { duePassages, passageLabel, passageStatus } from "@/lib/passages";
-import { formatDueIn, strengthDueDate } from "@/lib/strength";
-import { PassageRow } from "@/components/lingo/PassageRow";
+import { BIBLE_BOOKS } from "@/lib/bibleBooks";
+import { duePassages } from "@/lib/passages";
+import { learnedVerseWords } from "@/lib/libraryStats";
 import { ChunkyButton } from "@/components/lingo/ChunkyButton";
+import { BookChapterList } from "@/components/lingo/BookChapterList";
 
-// What's due now (with a button to start), then what comes up next and when.
+// What's due: a button to review it all, then the books with due verses (orange), opened like Find.
 export function ReviewTab() {
   const library = useProgressStore((state) => state.library);
   const due = duePassages(library);
-  const dueIds = new Set(due.map((passage) => passage.id));
-  const upcoming = library.passages
-    .filter((passage) => passage.srs && passage.learnedCount > 0 && !dueIds.has(passage.id))
-    .sort((a, b) => strengthDueDate(a).getTime() - strengthDueDate(b).getTime());
+  const dueVerses = learnedVerseWords(due);
+  const names = new Set(due.map((passage) => passage.book));
   return (
     <div className="flex flex-col gap-3">
       {due.length > 0 ? (
-        <>
-          <p className="text-xs font-black tracking-[0.08em] text-lb-orange">DUE NOW · {due.length}</p>
-          {due.map((passage) => (
-            <PassageRow key={passage.id} passage={passage} status={passageStatus(passage)} />
-          ))}
-          <ChunkyButton tone="green" href="/review">
-            Review {due.length === 1 ? "it" : `all ${due.length}`}
-          </ChunkyButton>
-        </>
+        <ChunkyButton tone="green" href="/review">
+          Review {due.length === 1 ? "it" : `all ${due.length}`}
+        </ChunkyButton>
       ) : (
-        <p className="rounded-2xl bg-lb-green-soft px-4 py-3 text-center font-display text-lg font-semibold text-lb-green-dark">All caught up</p>
+        <p className="rounded-2xl bg-lb-green-soft px-4 py-3 text-center font-display text-lg font-semibold text-lb-green-dark">
+          All caught up
+        </p>
       )}
-      {upcoming.length > 0 && (
-        <>
-          <p className="mt-3 text-xs font-black tracking-[0.08em] text-lb-muted">COMING UP</p>
-          <ul className="flex flex-col gap-2">
-            {upcoming.map((passage) => (
-              <li key={passage.id}>
-                <Link href={`/passage/${passage.id}`} className="flex items-center rounded-2xl border-2 border-lb-line bg-white px-4 py-3">
-                  <span className="flex-1 font-display text-lg font-semibold">{passageLabel(passage)}</span>
-                  <span className="text-sm font-extrabold text-lb-muted">{formatDueIn(passage)}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </>
+      {due.length > 0 && (
+        <BookChapterList
+          books={BIBLE_BOOKS.filter((book) => names.has(book.name))}
+          known={false}
+          due={dueVerses}
+        />
       )}
     </div>
   );

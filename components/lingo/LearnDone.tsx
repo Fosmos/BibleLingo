@@ -15,9 +15,13 @@ export function LearnDone({ label, points, nextHref, onNext }: LearnDoneProps) {
         <div className="flex h-24 w-24 items-center justify-center rounded-full bg-lb-green text-white shadow-[0_6px_0_var(--color-lb-green-dark)]">
           <Check size={52} strokeWidth={3.2} />
         </div>
-        <h1 className="font-display text-[30px] font-semibold leading-tight">{label} is memorized</h1>
+        <h1 className="font-display text-[30px] font-semibold leading-tight">
+          {label} is memorized
+        </h1>
         <p className="font-bold text-lb-muted">It joins your reviews.</p>
-        <div className="rounded-2xl bg-lb-sun-soft px-5 py-3 font-display text-xl font-semibold text-[#8A5A00]">+{points} points</div>
+        <div className="rounded-2xl bg-lb-sun-soft px-5 py-3 font-display text-xl font-semibold text-[#8A5A00]">
+          +{points} points
+        </div>
         <div className="mt-auto flex w-full flex-col gap-3">
           {nextHref && (
             <ChunkyButton tone="blue" onClick={onNext}>

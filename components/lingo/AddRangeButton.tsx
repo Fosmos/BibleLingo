@@ -12,10 +12,19 @@ interface AddRangeButtonProps {
   end: VerseRef;
   label?: string;
   tone?: "green" | "blue" | "white";
+  // A shorter button, for the selection card.
+  compact?: boolean;
 }
 
 // Adds a range to My verses (one passage per chapter), then opens it.
-export function AddRangeButton({ book, start, end, label = "Add to my verses", tone = "green" }: AddRangeButtonProps) {
+export function AddRangeButton({
+  book,
+  start,
+  end,
+  label = "Memorize",
+  tone = "green",
+  compact,
+}: AddRangeButtonProps) {
   const router = useRouter();
   const [state, setState] = useState<"idle" | "adding" | "error">("idle");
   const add = async () => {
@@ -27,8 +36,17 @@ export function AddRangeButton({ book, start, end, label = "Add to my verses", t
     }
   };
   return (
-    <ChunkyButton tone={tone} onClick={add} disabled={state === "adding"}>
-      {state === "adding" ? "Adding…" : state === "error" ? "Couldn't load it · try again" : label}
+    <ChunkyButton
+      tone={tone}
+      onClick={add}
+      disabled={state === "adding"}
+      className={compact ? "h-11" : ""}
+    >
+      {state === "adding"
+        ? "Adding…"
+        : state === "error"
+          ? "Couldn't load it · try again"
+          : label}
     </ChunkyButton>
   );
 }

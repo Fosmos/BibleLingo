@@ -24,7 +24,11 @@ export function WeekStrip() {
       <div className="grid grid-cols-7 gap-1.5">
         {weekActivity(library).map((day) => (
           <div key={day.key} className="flex flex-col items-center gap-1">
-            <span className={`text-xs font-black ${day.today ? "text-lb-ink" : "text-lb-muted"}`}>{day.letter}</span>
+            <span
+              className={`text-xs font-black ${day.today ? "text-lb-ink" : "text-lb-muted"}`}
+            >
+              {day.letter}
+            </span>
             <span
               className={`h-8 w-8 rounded-full ${day.done ? "bg-lb-orange" : day.today ? "border-2 border-dashed border-lb-orange" : "bg-lb-chip"}`}
             />

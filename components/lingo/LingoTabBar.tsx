@@ -16,8 +16,19 @@ export function LingoTabBar() {
   const pathname = usePathname();
   const tabs: Tab[] = [
     { href: "/", label: "Home", icon: Home, active: pathname === "/" },
-    { href: "/library", label: "Library", icon: BookOpen, active: pathname.startsWith("/library") || pathname.startsWith("/passage") },
-    { href: "/friends", label: "Friends", icon: Users, active: pathname.startsWith("/friends") },
+    {
+      href: "/library",
+      label: "Library",
+      icon: BookOpen,
+      active:
+        pathname.startsWith("/library") || pathname.startsWith("/passage"),
+    },
+    {
+      href: "/friends",
+      label: "Friends",
+      icon: Users,
+      active: pathname.startsWith("/friends"),
+    },
   ];
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-lb-line bg-white pb-[env(safe-area-inset-bottom)]">

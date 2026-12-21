@@ -14,14 +14,21 @@ interface LearnRoundViewProps {
 }
 
 // One round: type it through, then continue — or, for a from-memory round with a slip, go again.
-export function LearnRoundView({ round, text, onPassed, onRetry }: LearnRoundViewProps) {
+export function LearnRoundView({
+  round,
+  text,
+  onPassed,
+  onRetry,
+}: LearnRoundViewProps) {
   const typing = useLetterTyping(text.words, "learn");
   const clean = typing.missed.size === 0;
   const needsAgain = typing.done && round.mustBePerfect && !clean;
   return (
     <div className="flex flex-1 flex-col gap-4">
       <div>
-        <h1 className="font-display text-[26px] font-semibold leading-tight">{round.title}</h1>
+        <h1 className="font-display text-[26px] font-semibold leading-tight">
+          {round.title}
+        </h1>
         <p className="font-bold text-lb-muted">{round.sub}</p>
       </div>
       <TypingBoard
@@ -34,17 +41,29 @@ export function LearnRoundView({ round, text, onPassed, onRetry }: LearnRoundVie
       />
       <div className="mt-auto flex flex-col gap-3 pb-6">
         {typing.done && (
-          <p className={`text-center font-display text-xl font-semibold ${needsAgain ? "text-lb-orange" : "text-lb-green"}`}>
-            {needsAgain ? `${typing.missed.size} slip${typing.missed.size === 1 ? "" : "s"} · one clean run to move on` : clean ? "Perfect!" : "Nice work"}
+          <p
+            className={`text-center font-display text-xl font-semibold ${needsAgain ? "text-lb-orange" : "text-lb-green"}`}
+          >
+            {needsAgain
+              ? `${typing.missed.size} slip${typing.missed.size === 1 ? "" : "s"} · one clean run to move on`
+              : clean
+                ? "Perfect!"
+                : "Nice work"}
           </p>
         )}
         {typing.done &&
           (needsAgain ? (
-            <ChunkyButton tone="sun" onClick={() => onRetry(typing.correctLetters)}>
+            <ChunkyButton
+              tone="sun"
+              onClick={() => onRetry(typing.correctLetters)}
+            >
               Try again
             </ChunkyButton>
           ) : (
-            <ChunkyButton tone="green" onClick={() => onPassed(typing.correctLetters)}>
+            <ChunkyButton
+              tone="green"
+              onClick={() => onPassed(typing.correctLetters)}
+            >
               Continue
             </ChunkyButton>
           ))}
