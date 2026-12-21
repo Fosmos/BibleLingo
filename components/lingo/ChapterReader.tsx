@@ -3,10 +3,11 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import type { BibleBook } from "@/types";
+import type { BibleBook, VerseSegment } from "@/types";
 import { useProgressStore } from "@/store/useProgressStore";
 import { learnedVerseWords } from "@/lib/libraryStats";
 import { useChapterVerses } from "@/lib/useChapterVerses";
+import { sectionsOf, useChapterHeadings } from "@/lib/useChapterHeadings";
 import {
   inSelection,
   tapVerse,
@@ -39,6 +40,7 @@ export function ChapterReader({
   known,
 }: ChapterReaderProps) {
   const { verses, failed } = useChapterVerses(book.name, chapter);
+  const headings = useChapterHeadings(book.name, chapter);
   const learned = learnedVerseWords(
     useProgressStore((state) => state.library.passages),
   );
@@ -59,6 +61,28 @@ export function ChapterReader({
     ) : (
       <span className="h-10 w-10" />
     );
+  const renderVerse = (segment: VerseSegment) => {
+    const ref = { chapter, verse: segment.verseNumber };
+    const picked = inSelection(selection, ref);
+    const memorized = learned.has(
+      `${book.name}|${chapter}:${segment.verseNumber}`,
+    );
+    return (
+      <span
+        key={segment.id}
+        id={`v${segment.verseNumber}`}
+        onClick={() => setSelection(tapVerse(selection, ref))}
+        className={`cursor-pointer ${picked ? "underline decoration-dotted decoration-lb-ink decoration-2 underline-offset-[6px]" : ""} ${memorized ? "bg-lb-green-soft" : segment.verseNumber === verse && !picked ? "bg-lb-sun-soft" : ""}`}
+      >
+        <sup
+          className={`mr-0.5 font-display text-xs font-semibold ${memorized ? "text-lb-green" : "text-lb-faint"}`}
+        >
+          {segment.verseNumber}
+        </sup>
+        {segment.text}{" "}
+      </span>
+    );
+  };
   return (
     <Screen>
       <div className="flex items-center gap-2">
@@ -83,32 +107,19 @@ export function ChapterReader({
       {!verses && !failed && (
         <p className="font-bold text-lb-muted">Loading…</p>
       )}
-      {verses && (
-        <p className="text-lg font-semibold leading-loose">
-          {verses.map((segment) => {
-            const ref = { chapter, verse: segment.verseNumber };
-            const picked = inSelection(selection, ref);
-            const memorized = learned.has(
-              `${book.name}|${chapter}:${segment.verseNumber}`,
-            );
-            return (
-              <span
-                key={segment.id}
-                id={`v${segment.verseNumber}`}
-                onClick={() => setSelection(tapVerse(selection, ref))}
-                className={`cursor-pointer ${picked ? "underline decoration-dotted decoration-lb-ink decoration-2 underline-offset-[6px]" : ""} ${memorized ? "bg-lb-green-soft" : segment.verseNumber === verse && !picked ? "bg-lb-sun-soft" : ""}`}
-              >
-                <sup
-                  className={`mr-0.5 font-display text-xs font-semibold ${memorized ? "text-lb-green" : "text-lb-faint"}`}
-                >
-                  {segment.verseNumber}
-                </sup>
-                {segment.text}{" "}
-              </span>
-            );
-          })}
-        </p>
-      )}
+      {verses &&
+        sectionsOf(verses, headings).map((section) => (
+          <section key={section.verses[0].id} className="flex flex-col gap-1">
+            {section.heading && (
+              <h2 className="pt-1 font-display text-lg font-semibold text-lb-ink">
+                {section.heading}
+              </h2>
+            )}
+            <p className="text-lg font-semibold leading-loose">
+              {section.verses.map(renderVerse)}
+            </p>
+          </section>
+        ))}
       {selection.from && (
         <SelectionCard
           book={book.name}

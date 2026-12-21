@@ -5,9 +5,9 @@ import type { BibleBook } from "@/types";
 import { getChapterVerseNumbers } from "@/lib/chapterVerseIndex";
 import { useChapterLengths } from "@/lib/useChapterLengths";
 
-const COLUMNS = 8;
+const COLUMNS = 10;
 const TILE =
-  "flex aspect-square items-center justify-center rounded-md font-display text-sm font-semibold";
+  "flex aspect-square items-center justify-center rounded font-display text-xs font-semibold";
 
 interface BookChaptersProps {
   book: BibleBook;
@@ -73,7 +73,7 @@ export function BookChapters({
     <div className="flex flex-col gap-1 pb-3">
       {rows.map((row) => (
         <div key={row[0]} className="flex flex-col gap-1">
-          <div className="grid grid-cols-8 gap-1">
+          <div className="grid grid-cols-10 gap-1">
             {row.map((chapter) => (
               <button
                 key={chapter}
@@ -93,7 +93,7 @@ export function BookChapters({
                 {book.name.toUpperCase()} {openChapter} · VERSES
               </p>
               {lengths[openChapter] ? (
-                <div className="grid grid-cols-8 gap-1">
+                <div className="grid grid-cols-10 gap-1">
                   {Array.from(
                     { length: lengths[openChapter] },
                     (_, index) => index + 1,

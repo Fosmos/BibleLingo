@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import type { BibleBook } from "@/types";
 import { useProgressStore } from "@/store/useProgressStore";
 import { learnedVerseWords } from "@/lib/libraryStats";
+import { bookSummary } from "@/lib/bookSummary";
 import { BookChapters } from "@/components/lingo/BookChapters";
 
 interface BookChapterListProps {
@@ -18,6 +18,8 @@ interface BookChapterListProps {
   known: boolean;
   // Due verses ("book|chapter:verse"): shown orange, and each book counts what's due.
   due?: Map<string, number>;
+  // Label each book "Book memorized", "3 chapters, 4 verses" or "12 verses" (Memorized tab).
+  summarize?: boolean;
   // Shown when no book is listed.
   empty?: string;
 }
@@ -30,6 +32,7 @@ export function BookChapterList({
   typedChapter,
   known,
   due,
+  summarize,
   empty = "No book matches that.",
 }: BookChapterListProps) {
   const passages = useProgressStore((state) => state.library.passages);
@@ -64,12 +67,16 @@ export function BookChapterList({
           </p>
           {section.books.map((book) => {
             const isOpen = current === book.name;
-            const count = (verses: Map<string, number>) =>
-              [...verses.keys()].filter((key) =>
-                key.startsWith(`${book.name}|`),
-              ).length;
-            const memorized = count(learned);
-            const dueHere = due ? count(due) : 0;
+            const label = due
+              ? bookSummary(book, due, false)
+              : summarize
+                ? bookSummary(book, learned, true)
+                : (() => {
+                    const count = [...learned.keys()].filter((key) =>
+                      key.startsWith(`${book.name}|`),
+                    ).length;
+                    return count ? `${count} Memorized` : null;
+                  })();
             return (
               <div key={book.name} className="border-b-2 border-lb-line">
                 <button
@@ -77,20 +84,16 @@ export function BookChapterList({
                   onClick={() => toggleBook(book.name)}
                   className="flex w-full items-center gap-2 py-3 text-left"
                 >
-                  <span className={`flex-1 font-display text-lg font-semibold`}>
+                  <span className="flex-1 font-display text-lg font-semibold">
                     {book.name}
                   </span>
-                  {due
-                    ? dueHere > 0 && (
-                        <span className="text-xs font-black text-lb-orange">
-                          {dueHere} due
-                        </span>
-                      )
-                    : memorized > 0 && (
-                        <span className="text-xs font-black text-lb-green">
-                          {memorized} memorized
-                        </span>
-                      )}
+                  {label && (
+                    <span
+                      className={`text-xs font-black ${due ? "text-lb-orange" : "text-lb-green"}`}
+                    >
+                      {label}
+                    </span>
+                  )}
                   <ChevronDown
                     size={20}
                     className={`text-lb-faint transition-transform ${isOpen ? "rotate-180" : ""}`}
@@ -109,14 +112,6 @@ export function BookChapterList({
                         setChapter(next);
                       }}
                     />
-                    {passages.some((passage) => passage.book === book.name) && (
-                      <Link
-                        href={`/library/book/${encodeURIComponent(book.name)}`}
-                        className="-mt-1 flex items-center justify-end gap-0.5 pb-3 text-sm font-black text-lb-blue"
-                      >
-                        Your passages <ChevronRight size={16} />
-                      </Link>
-                    )}
                   </>
                 )}
               </div>

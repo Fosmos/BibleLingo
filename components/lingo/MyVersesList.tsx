@@ -21,6 +21,8 @@ const GROUPS: { title: string; statuses: PassageStatus[] }[] = [
 interface MyVersesListProps {
   // Only this book's passages; every passage when left out.
   book?: string;
+  // Always in edit mode, with no Edit button of its own (the Memorized tab's Edit).
+  alwaysEditing?: boolean;
 }
 
 function confirmRemove(passage: LibraryPassage): void {
@@ -43,9 +45,13 @@ function confirmRemoveBook(book: string, passages: LibraryPassage[]): void {
 
 // Passages (all, or one book's), grouped into due, learning and memorized. Edit shows a remove
 // button on each, and on a book's page a button to remove the whole book.
-export function MyVersesList({ book }: MyVersesListProps) {
+export function MyVersesList({
+  book,
+  alwaysEditing = false,
+}: MyVersesListProps) {
   const all = useProgressStore((state) => state.library.passages);
-  const [editing, setEditing] = useState(false);
+  const [editingHere, setEditing] = useState(false);
+  const editing = alwaysEditing || editingHere;
   const passages = book ? all.filter((passage) => passage.book === book) : all;
   if (passages.length === 0) {
     return (
@@ -63,13 +69,15 @@ export function MyVersesList({ book }: MyVersesListProps) {
   }));
   return (
     <div className="flex flex-col gap-5">
-      <button
-        type="button"
-        onClick={() => setEditing(!editing)}
-        className="-mb-3 self-end text-sm font-black text-lb-blue"
-      >
-        {editing ? "Done" : "Edit"}
-      </button>
+      {!alwaysEditing && (
+        <button
+          type="button"
+          onClick={() => setEditing(!editing)}
+          className="-mb-3 self-end text-sm font-black text-lb-blue"
+        >
+          {editing ? "Done" : "Edit"}
+        </button>
+      )}
       {GROUPS.map((group) => {
         const rows = withStatus.filter((row) =>
           group.statuses.includes(row.status),
