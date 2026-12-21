@@ -10,14 +10,16 @@ import { ReviewDone, type ReviewResult } from "@/components/lingo/ReviewDone";
 import { LoadingScreen } from "@/components/lingo/LoadingScreen";
 
 interface ReviewSessionProps {
-  // Review just this passage (due or not); otherwise every due passage, weakest first.
-  passageId?: string;
+  // Review just these passages (due or not); otherwise every due passage, weakest first.
+  passageIds?: string[];
 }
 
-export function ReviewSession({ passageId }: ReviewSessionProps) {
+export function ReviewSession({ passageIds }: ReviewSessionProps) {
   const library = useProgressStore((state) => state.library);
   const [queue] = useState(() =>
-    passageId ? [passageId] : duePassages(library).map((passage) => passage.id),
+    passageIds?.length
+      ? passageIds
+      : duePassages(library).map((passage) => passage.id),
   );
   const [results, setResults] = useState<ReviewResult[]>([]);
   const passages = useProgressStore((state) => state.library.passages);

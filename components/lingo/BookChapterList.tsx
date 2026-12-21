@@ -17,7 +17,10 @@ interface BookChapterListProps {
   // Adding verses already memorized: verses open the reader in that mode.
   known: boolean;
   // Due verses ("book|chapter:verse"): shown orange, and each book counts what's due.
-  due?: Map<string, number>;
+  due?: ReadonlyMap<string, unknown>;
+  // Verses that start a review when tapped ("book|chapter:verse" → passage id); a chapter with
+  // any starts a review of those passages.
+  reviewable?: Map<string, string>;
   // Label each book "Book memorized", "3 chapters, 4 verses" or "12 verses" (Memorized tab).
   summarize?: boolean;
   // Shown when no book is listed.
@@ -32,6 +35,7 @@ export function BookChapterList({
   typedChapter,
   known,
   due,
+  reviewable,
   summarize,
   empty = "No book matches that.",
 }: BookChapterListProps) {
@@ -105,6 +109,7 @@ export function BookChapterList({
                       book={book}
                       learned={learned}
                       due={due}
+                      reviewable={reviewable}
                       known={known}
                       openChapter={shownChapter}
                       onOpenChapter={(next) => {

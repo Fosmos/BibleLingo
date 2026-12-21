@@ -14,7 +14,9 @@ interface BookChaptersProps {
   // Learned verses as "book|chapter:verse".
   learned: Map<string, number>;
   // Due verses, shown orange.
-  due?: Map<string, number>;
+  due?: ReadonlyMap<string, unknown>;
+  // Verse → passage id: tapping one (or its chapter) starts that review.
+  reviewable?: Map<string, string>;
   openChapter: number | null;
   onOpenChapter: (chapter: number | null) => void;
   known: boolean;
@@ -25,7 +27,7 @@ function chapterTone(
   chapter: number,
   learned: Map<string, number>,
   open: boolean,
-  due?: Map<string, number>,
+  due?: ReadonlyMap<string, unknown>,
 ): string {
   if (open) return "bg-lb-blue text-white";
   if (
@@ -47,12 +49,29 @@ function chapterTone(
   return "bg-lb-chip text-lb-ink";
 }
 
+// The passages with reviewable verses in a chapter.
+function idsInChapter(
+  book: string,
+  chapter: number,
+  reviewable?: Map<string, string>,
+): string[] {
+  if (!reviewable) return [];
+  return [
+    ...new Set(
+      [...reviewable.entries()]
+        .filter(([key]) => key.startsWith(`${book}|${chapter}:`))
+        .map(([, id]) => id),
+    ),
+  ];
+}
+
 // A book's chapter grid; tapping a chapter opens its verses right under that row, and tapping a
 // verse opens the chapter at that verse.
 export function BookChapters({
   book,
   learned,
   due,
+  reviewable,
   openChapter,
   onOpenChapter,
   known,
@@ -74,18 +93,30 @@ export function BookChapters({
       {rows.map((row) => (
         <div key={row[0]} className="flex flex-col gap-1">
           <div className="grid grid-cols-10 gap-1">
-            {row.map((chapter) => (
-              <button
-                key={chapter}
-                type="button"
-                onClick={() =>
-                  onOpenChapter(openChapter === chapter ? null : chapter)
-                }
-                className={`${TILE} ${chapterTone(book.name, chapter, learned, openChapter === chapter, due)}`}
-              >
-                {chapter}
-              </button>
-            ))}
+            {row.map((chapter) => {
+              const reviewIds = idsInChapter(book.name, chapter, reviewable);
+              const className = `${TILE} ${chapterTone(book.name, chapter, learned, openChapter === chapter, due)}`;
+              return reviewIds.length ? (
+                <Link
+                  key={chapter}
+                  href={`/review?ids=${reviewIds.join(",")}`}
+                  className={className}
+                >
+                  {chapter}
+                </Link>
+              ) : (
+                <button
+                  key={chapter}
+                  type="button"
+                  onClick={() =>
+                    onOpenChapter(openChapter === chapter ? null : chapter)
+                  }
+                  className={className}
+                >
+                  {chapter}
+                </button>
+              );
+            })}
           </div>
           {openChapter !== null && row.includes(openChapter) && (
             <div className="flex flex-col gap-1 border-y-2 border-lb-line py-2">
@@ -100,7 +131,11 @@ export function BookChapters({
                   ).map((verse) => (
                     <Link
                       key={verse}
-                      href={`/library/read?book=${encodeURIComponent(book.name)}&chapter=${openChapter}&verse=${verse}${known ? "&known=1" : ""}`}
+                      href={
+                        reviewable?.get(`${book.name}|${openChapter}:${verse}`)
+                          ? `/review?ids=${reviewable.get(`${book.name}|${openChapter}:${verse}`)}`
+                          : `/library/read?book=${encodeURIComponent(book.name)}&chapter=${openChapter}&verse=${verse}${known ? "&known=1" : ""}`
+                      }
                       className={`${TILE} ${due?.has(`${book.name}|${openChapter}:${verse}`) ? "bg-lb-orange text-white" : learned.has(`${book.name}|${openChapter}:${verse}`) ? "bg-lb-green text-white" : "bg-lb-chip text-lb-ink"}`}
                     >
                       {verse}

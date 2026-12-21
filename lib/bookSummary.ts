@@ -10,7 +10,7 @@ const plural = (count: number, word: string) =>
 // known on this device. Null when none of the book is covered.
 export function bookSummary(
   book: BibleBook,
-  verses: Map<string, number>,
+  verses: ReadonlyMap<string, unknown>,
   wholeBook: boolean,
 ): string | null {
   const keys = [...verses.keys()].filter((key) =>
