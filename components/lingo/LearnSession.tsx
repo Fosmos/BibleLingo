@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { LibraryPassage, VerseSegment } from "@/types";
-import { learnRounds } from "@/lib/learnRounds";
+import { learnRounds, REVIEW_VERSES_BEFORE } from "@/lib/learnRounds";
 import { passageWords } from "@/lib/passageWords";
 import { rangeLabel } from "@/lib/passages";
 import { addPoints, learnNextVerse } from "@/store/libraryActions";
@@ -10,6 +10,7 @@ import { SessionFrame } from "@/components/lingo/SessionFrame";
 import { SessionTopBar } from "@/components/lingo/SessionTopBar";
 import { LearnRoundView } from "@/components/lingo/LearnRoundView";
 import { LearnDone } from "@/components/lingo/LearnDone";
+import { LoadingScreen } from "@/components/lingo/LoadingScreen";
 
 interface LearnSessionProps {
   passage: LibraryPassage;
@@ -26,7 +27,7 @@ function verseRef(verse: VerseSegment) {
   return { chapter: verse.chapter, verse: verse.verseNumber };
 }
 
-// Learn the passage's next verse, round by round, then add it onto the verses before it.
+// Learn the passage's next verse, round by round, then add it onto the few verses before it.
 export function LearnSession({ passage, verses }: LearnSessionProps) {
   const [roundIndex, setRoundIndex] = useState(0);
   const [attempt, setAttempt] = useState(0);
@@ -48,9 +49,18 @@ export function LearnSession({ passage, verses }: LearnSessionProps) {
     );
   }
 
-  const learned = Math.min(passage.learnedCount, verses.length - 1);
+  const learned = passage.learnedCount;
+  if (learned >= verses.length) {
+    return (
+      <LoadingScreen message="Every verse here is learned. Keep it fresh in Review." />
+    );
+  }
+
   const newVerse = verses[learned];
-  const previous = verses.slice(0, learned);
+  const previous = verses.slice(
+    Math.max(0, learned - REVIEW_VERSES_BEFORE),
+    learned,
+  );
   const previousLabel = previous.length
     ? rangeLabel(
         passage.book,
@@ -63,7 +73,7 @@ export function LearnSession({ passage, verses }: LearnSessionProps) {
   const text =
     round.scope === "verse"
       ? passageWords([newVerse])
-      : passageWords(verses.slice(0, learned + 1));
+      : passageWords([...previous, newVerse]);
 
   const bank = (letters: number) => {
     addPoints(letters);

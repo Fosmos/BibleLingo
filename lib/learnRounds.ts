@@ -1,7 +1,9 @@
 // Learning one new verse: type it with help, then from memory, then blank like a review, then add
-// it onto the verses before it and type the whole passage blank, like a review. From memory and
-// Blank must be perfect; adding it on needs ADD_PASS_MARK.
+// it onto the few verses before it and type them all blank, like a review. From memory and Blank
+// must be perfect; adding it on needs ADD_PASS_MARK.
 export const ADD_PASS_MARK = 95;
+// How many verses before the new one are reviewed with it.
+export const REVIEW_VERSES_BEFORE = 5;
 
 export interface LearnRound {
   title: string;
@@ -58,7 +60,7 @@ export function learnRounds(previousLabel: string | null): LearnRound[] {
   if (previousLabel) {
     rounds.push({
       title: `Add it to ${previousLabel}`,
-      sub: `The whole passage, blank. ${ADD_PASS_MARK}% to move on.`,
+      sub: `All together, blank. ${ADD_PASS_MARK}% to move on.`,
       scope: "passage",
       showAhead: () => false,
       hiddenAhead: "none",

@@ -4,18 +4,14 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useProgressStore } from "@/store/useProgressStore";
 import { BIBLE_VERSIONS } from "@/lib/bibleVersions";
-import {
-  libraryVersion,
-  versesPerDay,
-  VERSES_PER_DAY_CHOICES,
-} from "@/lib/librarySettings";
-import { setTranslation, setVersesPerDay } from "@/store/libraryActions";
+import { libraryVersion } from "@/lib/librarySettings";
+import { setTranslation } from "@/store/libraryActions";
+import { DailyGoalPicker } from "@/components/lingo/DailyGoalPicker";
 import { Screen } from "@/components/lingo/Screen";
 
 // Translation and the daily new-verse goal.
 export function SettingsScreen() {
   const version = useProgressStore((state) => libraryVersion(state.library));
-  const perDay = useProgressStore((state) => versesPerDay(state.library));
   const choice = (on: boolean) =>
     `rounded-2xl border-2 px-4 py-3 text-left ${on ? "border-lb-blue bg-lb-blue-soft text-lb-blue-ink" : "border-lb-line bg-white text-lb-ink"}`;
   return (
@@ -28,20 +24,9 @@ export function SettingsScreen() {
       </div>
       <section className="flex flex-col gap-2">
         <p className="text-xs font-black tracking-[0.08em] text-lb-muted">
-          NEW VERSES PER DAY
+          DAILY GOAL: NEW VERSES
         </p>
-        <div className="grid grid-cols-5 gap-2">
-          {VERSES_PER_DAY_CHOICES.map((count) => (
-            <button
-              key={count}
-              type="button"
-              onClick={() => setVersesPerDay(count)}
-              className={`${choice(count === perDay)} text-center font-display text-xl font-semibold`}
-            >
-              {count}
-            </button>
-          ))}
-        </div>
+        <DailyGoalPicker />
       </section>
       <section className="flex flex-col gap-2">
         <p className="text-xs font-black tracking-[0.08em] text-lb-muted">

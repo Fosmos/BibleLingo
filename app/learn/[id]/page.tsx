@@ -20,6 +20,5 @@ export default function LearnPage({ params }: PageProps<"/learn/[id]">) {
   if (!passage) return <LoadingScreen message="This passage isn't in your library." />;
   if (error) return <LoadingScreen message={error} />;
   if (!verses) return <LoadingScreen message="Loading the verse…" />;
-  if (passage.learnedCount >= verses.length) return <LoadingScreen message="Every verse here is learned. Keep it fresh in Review." />;
   return <LearnSession passage={passage} verses={verses} />;
 }
