@@ -9,11 +9,17 @@ interface ReviewBoardProps {
   label: string;
   text: PassageWords;
   onDone: (accuracy: number, correctLetters: number) => void;
+  onRestart: () => void;
 }
 
 // Rebuild the passage from memory: words appear as you type, nothing ahead is shown, and a
 // miss shows the right word and moves on.
-export function ReviewBoard({ label, text, onDone }: ReviewBoardProps) {
+export function ReviewBoard({
+  label,
+  text,
+  onDone,
+  onRestart,
+}: ReviewBoardProps) {
   const typing = useLetterTyping(text.words, "review");
   // Words reached so far, counting the current one once it's been missed.
   const reached = typing.index + (typing.missed.has(typing.index) ? 1 : 0);
@@ -40,6 +46,7 @@ export function ReviewBoard({ label, text, onDone }: ReviewBoardProps) {
         showAhead={() => false}
         hiddenAhead="none"
         size="md"
+        onRestart={onRestart}
       />
       {!typing.done && (
         <p className="text-center font-bold text-lb-muted">

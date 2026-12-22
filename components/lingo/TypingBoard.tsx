@@ -1,8 +1,10 @@
 "use client";
 
+import { useRef } from "react";
 import type { LetterTyping } from "@/lib/useLetterTyping";
 import { LetterInput } from "@/components/lingo/LetterInput";
 import { HintButtons, LetterHint } from "@/components/lingo/HintButtons";
+import { useKeepInView } from "@/lib/useKeepInView";
 
 interface TypingBoardProps {
   words: string[];
@@ -14,6 +16,8 @@ interface TypingBoardProps {
   // Hidden words ahead: a blank box (learn) or nothing at all (review).
   hiddenAhead: "box" | "none";
   size?: "lg" | "md";
+  // Start this stage or passage over.
+  onRestart?: () => void;
 }
 
 // The verse as it's typed: done words dark, misses orange, words ahead faint or hidden.
@@ -24,9 +28,20 @@ export function TypingBoard({
   showAhead,
   hiddenAhead,
   size = "lg",
+  onRestart,
 }: TypingBoardProps) {
+  const caret = useRef<HTMLSpanElement>(null);
+  useKeepInView(caret, typing.index);
   const text =
     size === "lg" ? "text-[22px] leading-[1.6]" : "text-[18px] leading-[1.55]";
+  const caretFor = (index: number) =>
+    index === typing.index && !typing.done ? (
+      <span
+        ref={caret}
+        key={typing.wrongCount}
+        className={`mr-0.5 inline-block h-[1.1em] w-[3px] translate-y-[0.15em] rounded bg-lb-blue ${typing.missed.has(index) ? "lb-wrong" : "animate-pulse"}`}
+      />
+    ) : null;
   return (
     <div className="flex flex-col gap-3">
       <div
@@ -48,7 +63,12 @@ export function TypingBoard({
               !showAhead(index) &&
               hiddenAhead === "none"
             )
-              return null;
+              // Nothing ahead is drawn, except the caret where the next word goes.
+              return current ? (
+                <span key={index} className="inline-flex items-baseline">
+                  {caretFor(index)}
+                </span>
+              ) : null;
             let tone = "text-lb-ink";
             if (typed && typing.missed.has(index)) tone = "text-lb-orange";
             if (flashing)
@@ -64,12 +84,7 @@ export function TypingBoard({
                     {marker}
                   </sup>
                 )}
-                {index === typing.index && !typing.done && (
-                  <span
-                    key={typing.wrongCount}
-                    className={`mr-0.5 inline-block h-[1.1em] w-[3px] translate-y-[0.15em] rounded bg-lb-blue ${typing.missed.has(index) ? "lb-wrong" : "animate-pulse"}`}
-                  />
-                )}
+                {caretFor(index)}
                 {letterHint ? (
                   <LetterHint word={word} />
                 ) : (
@@ -81,7 +96,11 @@ export function TypingBoard({
         </p>
         <LetterInput onLetter={typing.type} disabled={typing.done} />
       </div>
-      {!typing.done && <HintButtons onReveal={typing.reveal} />}
+      {!typing.done && (
+        <HintButtons onReveal={typing.reveal} onRestart={onRestart} />
+      )}
+      {/* Room to scroll the last lines above the phone keyboard. */}
+      <div aria-hidden className="h-[var(--lb-keyboard,0px)] shrink-0" />
     </div>
   );
 }

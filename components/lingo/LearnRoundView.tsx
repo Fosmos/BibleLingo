@@ -11,6 +11,7 @@ interface LearnRoundViewProps {
   text: PassageWords;
   onPassed: (correctLetters: number) => void;
   onRetry: (correctLetters: number) => void;
+  onRestart: () => void;
 }
 
 // One round: type it through, then continue — or, below the round's pass mark, go again.
@@ -19,6 +20,7 @@ export function LearnRoundView({
   text,
   onPassed,
   onRetry,
+  onRestart,
 }: LearnRoundViewProps) {
   const typing = useLetterTyping(text.words, round.mode);
   const needsAgain =
@@ -54,6 +56,7 @@ export function LearnRoundView({
         showAhead={round.showAhead}
         hiddenAhead={round.hiddenAhead}
         size={round.scope === "passage" ? "md" : "lg"}
+        onRestart={onRestart}
       />
       <div className="mt-auto flex flex-col gap-3 pb-6">
         {typing.done && (

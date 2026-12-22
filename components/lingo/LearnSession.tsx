@@ -95,6 +95,7 @@ export function LearnSession({ passage, verses }: LearnSessionProps) {
           round={round}
           text={text}
           onPassed={passed}
+          onRestart={() => setAttempt(attempt + 1)}
           onRetry={(letters) => {
             bank(letters);
             setAttempt(attempt + 1);

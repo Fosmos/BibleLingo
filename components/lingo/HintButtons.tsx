@@ -1,13 +1,15 @@
-import { Eye, Type } from "lucide-react";
+import { Eye, RotateCcw, Type } from "lucide-react";
 import type { HintLevel } from "@/lib/useLetterTyping";
 import { firstWordCharacter } from "@/lib/verseWords";
 
 interface HintButtonsProps {
   onReveal: (level: HintLevel) => void;
+  onRestart?: () => void;
 }
 
 // Stuck? Show the current word's first letter, or the whole word. Either counts as a miss.
-export function HintButtons({ onReveal }: HintButtonsProps) {
+// Restart starts the stage over.
+export function HintButtons({ onReveal, onRestart }: HintButtonsProps) {
   const button =
     "lb-press flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border-2 border-lb-line bg-white text-sm font-black text-lb-muted shadow-[0_3px_0_var(--color-lb-line)]";
   return (
@@ -28,6 +30,16 @@ export function HintButtons({ onReveal }: HintButtonsProps) {
       >
         <Eye size={16} strokeWidth={2.6} /> Show word
       </button>
+      {onRestart && (
+        <button
+          type="button"
+          className={button}
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={onRestart}
+        >
+          <RotateCcw size={16} strokeWidth={2.6} /> Restart
+        </button>
+      )}
     </div>
   );
 }
