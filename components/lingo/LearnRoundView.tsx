@@ -33,7 +33,7 @@ export function LearnRoundView({
       : Math.round(((reached - typing.missed.size) / reached) * 100);
   const score = typing.done ? typing.accuracy : running;
   return (
-    <div className="flex flex-1 flex-col gap-4">
+    <div className="flex min-h-0 flex-1 flex-col gap-4">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h1 className="font-display text-[26px] font-semibold leading-tight">
@@ -58,7 +58,7 @@ export function LearnRoundView({
         size={round.scope === "passage" ? "md" : "lg"}
         onRestart={onRestart}
       />
-      <div className="mt-auto flex flex-col gap-3 pb-6">
+      <div className="mt-auto flex shrink-0 flex-col gap-3">
         {typing.done && (
           <p
             className={`text-center font-display text-xl font-semibold ${needsAgain ? "text-lb-orange" : "text-lb-green"}`}

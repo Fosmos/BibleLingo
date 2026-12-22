@@ -2,55 +2,28 @@
 
 import { useEffect, type RefObject } from "react";
 
-// How much of the screen the phone keyboard covers, as the CSS variable --lb-keyboard (0px with
-// no keyboard), so a page can leave room below for it.
-function trackKeyboard(): () => void {
-  const viewport = window.visualViewport;
-  if (!viewport) return () => undefined;
-  const update = () => {
-    const covered = Math.max(
-      0,
-      window.innerHeight - viewport.height - viewport.offsetTop,
-    );
-    document.documentElement.style.setProperty(
-      "--lb-keyboard",
-      `${Math.round(covered)}px`,
-    );
-  };
-  update();
-  viewport.addEventListener("resize", update);
-  viewport.addEventListener("scroll", update);
-  return () => {
-    viewport.removeEventListener("resize", update);
-    viewport.removeEventListener("scroll", update);
-    document.documentElement.style.setProperty("--lb-keyboard", "0px");
-  };
-}
-
-// Keeps an element (the typing caret) in the part of the screen the keyboard doesn't cover: when
-// it moves, or the keyboard opens, it's scrolled to about a third of the way down the visible area.
+// Scrolls only `scroller` (never the page) so the typing caret stays between its top edge and
+// two thirds of the way down: when the caret moves, or the scroller resizes (keyboard opening).
 export function useKeepInView(
-  ref: RefObject<HTMLElement | null>,
+  scroller: RefObject<HTMLElement | null>,
+  caret: RefObject<HTMLElement | null>,
   position: number,
 ): void {
-  useEffect(trackKeyboard, []);
   useEffect(() => {
-    const viewport = window.visualViewport;
+    const box = scroller.current;
+    if (!box) return;
     const check = () => {
-      const element = ref.current;
-      if (!element) return;
-      const top = viewport?.offsetTop ?? 0;
-      const height = viewport?.height ?? window.innerHeight;
-      const rect = element.getBoundingClientRect();
-      if (rect.top < top + 56 || rect.bottom > top + height * 0.6) {
-        window.scrollBy({
-          top: rect.top - (top + height * 0.33),
-          behavior: "smooth",
-        });
-      }
+      if (!caret.current) return;
+      const area = box.getBoundingClientRect();
+      const mark = caret.current.getBoundingClientRect();
+      const lowest = area.top + area.height * 0.67;
+      if (mark.bottom > lowest) box.scrollBy(0, mark.bottom - lowest);
+      else if (mark.top < area.top)
+        box.scrollBy(0, mark.top - area.top - mark.height);
     };
     check();
-    viewport?.addEventListener("resize", check);
-    return () => viewport?.removeEventListener("resize", check);
-  }, [ref, position]);
+    const observer = new ResizeObserver(check);
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, [scroller, caret, position]);
 }

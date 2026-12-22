@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useProgressStore } from "@/store/useProgressStore";
 import { duePassages } from "@/lib/passages";
 import { addPoints, recordPassageReview } from "@/store/libraryActions";
+import { SessionFrame } from "@/components/lingo/SessionFrame";
 import { SessionTopBar } from "@/components/lingo/SessionTopBar";
 import { ReviewPassage } from "@/components/lingo/ReviewPassage";
 import { ReviewDone, type ReviewResult } from "@/components/lingo/ReviewDone";
@@ -39,16 +40,14 @@ export function ReviewSession({ passageIds }: ReviewSessionProps) {
   };
 
   return (
-    <div className="flex min-h-dvh justify-center bg-lb-ground font-body text-lb-ink">
-      <div className="flex w-full max-w-md flex-col gap-5 px-4 pt-4">
-        <SessionTopBar
-          progress={results.length / queue.length}
-          label={`${results.length + 1} of ${queue.length}`}
-        />
-        {passage ? (
-          <ReviewPassage key={passage.id} passage={passage} onDone={finish} />
-        ) : null}
-      </div>
-    </div>
+    <SessionFrame>
+      <SessionTopBar
+        progress={results.length / queue.length}
+        label={`${results.length + 1} of ${queue.length}`}
+      />
+      {passage ? (
+        <ReviewPassage key={passage.id} passage={passage} onDone={finish} />
+      ) : null}
+    </SessionFrame>
   );
 }

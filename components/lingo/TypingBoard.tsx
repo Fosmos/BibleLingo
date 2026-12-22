@@ -31,7 +31,8 @@ export function TypingBoard({
   onRestart,
 }: TypingBoardProps) {
   const caret = useRef<HTMLSpanElement>(null);
-  useKeepInView(caret, typing.index);
+  const scroller = useRef<HTMLSpanElement>(null);
+  useKeepInView(scroller, caret, typing.index);
   const text =
     size === "lg" ? "text-[22px] leading-[1.6]" : "text-[18px] leading-[1.55]";
   const caretFor = (index: number) =>
@@ -43,64 +44,69 @@ export function TypingBoard({
       />
     ) : null;
   return (
-    <div className="flex flex-col gap-3">
-      <div
-        className={`relative min-h-40 rounded-3xl border-2 border-lb-line bg-white p-5 font-body font-bold ${text}`}
+    <div className="flex min-h-0 flex-col gap-3">
+      {/* A label, so tapping anywhere on the verse focuses the typing field. */}
+      <label
+        className={`relative flex min-h-24 cursor-text flex-col overflow-hidden rounded-3xl border-2 border-lb-line bg-white font-body font-bold ${text}`}
       >
-        <p className="flex flex-wrap gap-x-[0.3em]">
-          {words.map((word, index) => {
-            const marker = markers[index];
-            const typed = index < typing.index;
-            const current = index === typing.index && !typing.done;
-            const flashing =
-              (index === typing.flashIndex && !typed) ||
-              (current && typing.hint === "word");
-            const letterHint = current && typing.hint === "letter";
-            const ahead = !typed && !flashing;
-            if (
-              ahead &&
-              !letterHint &&
-              !showAhead(index) &&
-              hiddenAhead === "none"
-            )
-              // Nothing ahead is drawn, except the caret where the next word goes.
-              return current ? (
-                <span key={index} className="inline-flex items-baseline">
+        <span
+          ref={scroller}
+          className="block min-h-0 overflow-y-auto overscroll-contain p-5"
+        >
+          <span className="flex min-h-28 flex-wrap content-start gap-x-[0.3em]">
+            {words.map((word, index) => {
+              const marker = markers[index];
+              const typed = index < typing.index;
+              const current = index === typing.index && !typing.done;
+              const flashing =
+                (index === typing.flashIndex && !typed) ||
+                (current && typing.hint === "word");
+              const letterHint = current && typing.hint === "letter";
+              const ahead = !typed && !flashing;
+              if (
+                ahead &&
+                !letterHint &&
+                !showAhead(index) &&
+                hiddenAhead === "none"
+              )
+                // Nothing ahead is drawn, except the caret where the next word goes.
+                return current ? (
+                  <span key={index} className="inline-flex items-baseline">
+                    {caretFor(index)}
+                  </span>
+                ) : null;
+              let tone = "text-lb-ink";
+              if (typed && typing.missed.has(index)) tone = "text-lb-orange";
+              if (flashing)
+                tone =
+                  "text-lb-orange underline decoration-2 underline-offset-4";
+              if (ahead)
+                tone = showAhead(index)
+                  ? "text-lb-faint"
+                  : "rounded-md bg-lb-chip text-transparent";
+              return (
+                <span key={index} className="inline-flex items-baseline gap-1">
+                  {marker !== undefined && (
+                    <sup className="font-display text-xs font-semibold text-lb-blue">
+                      {marker}
+                    </sup>
+                  )}
                   {caretFor(index)}
+                  {letterHint ? (
+                    <LetterHint word={word} />
+                  ) : (
+                    <span className={tone}>{word}</span>
+                  )}
                 </span>
-              ) : null;
-            let tone = "text-lb-ink";
-            if (typed && typing.missed.has(index)) tone = "text-lb-orange";
-            if (flashing)
-              tone = "text-lb-orange underline decoration-2 underline-offset-4";
-            if (ahead)
-              tone = showAhead(index)
-                ? "text-lb-faint"
-                : "rounded-md bg-lb-chip text-transparent";
-            return (
-              <span key={index} className="inline-flex items-baseline gap-1">
-                {marker !== undefined && (
-                  <sup className="font-display text-xs font-semibold text-lb-blue">
-                    {marker}
-                  </sup>
-                )}
-                {caretFor(index)}
-                {letterHint ? (
-                  <LetterHint word={word} />
-                ) : (
-                  <span className={tone}>{word}</span>
-                )}
-              </span>
-            );
-          })}
-        </p>
+              );
+            })}
+          </span>
+        </span>
         <LetterInput onLetter={typing.type} disabled={typing.done} />
-      </div>
+      </label>
       {!typing.done && (
         <HintButtons onReveal={typing.reveal} onRestart={onRestart} />
       )}
-      {/* Room to scroll the last lines above the phone keyboard. */}
-      <div aria-hidden className="h-[var(--lb-keyboard,0px)] shrink-0" />
     </div>
   );
 }

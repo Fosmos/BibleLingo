@@ -6,6 +6,7 @@ import { learnRounds } from "@/lib/learnRounds";
 import { passageWords } from "@/lib/passageWords";
 import { rangeLabel } from "@/lib/passages";
 import { addPoints, learnNextVerse } from "@/store/libraryActions";
+import { SessionFrame } from "@/components/lingo/SessionFrame";
 import { SessionTopBar } from "@/components/lingo/SessionTopBar";
 import { LearnRoundView } from "@/components/lingo/LearnRoundView";
 import { LearnDone } from "@/components/lingo/LearnDone";
@@ -83,25 +84,23 @@ export function LearnSession({ passage, verses }: LearnSessionProps) {
   };
 
   return (
-    <div className="flex min-h-dvh justify-center bg-lb-ground font-body text-lb-ink">
-      <div className="flex w-full max-w-md flex-col gap-5 px-4 pt-4">
-        <SessionTopBar
-          progress={roundIndex / rounds.length}
-          label={newVerse.reference}
-          exitHref={`/passage/${passage.id}`}
-        />
-        <LearnRoundView
-          key={`${roundIndex}-${attempt}`}
-          round={round}
-          text={text}
-          onPassed={passed}
-          onRestart={() => setAttempt(attempt + 1)}
-          onRetry={(letters) => {
-            bank(letters);
-            setAttempt(attempt + 1);
-          }}
-        />
-      </div>
-    </div>
+    <SessionFrame>
+      <SessionTopBar
+        progress={roundIndex / rounds.length}
+        label={newVerse.reference}
+        exitHref={`/passage/${passage.id}`}
+      />
+      <LearnRoundView
+        key={`${roundIndex}-${attempt}`}
+        round={round}
+        text={text}
+        onPassed={passed}
+        onRestart={() => setAttempt(attempt + 1)}
+        onRetry={(letters) => {
+          bank(letters);
+          setAttempt(attempt + 1);
+        }}
+      />
+    </SessionFrame>
   );
 }

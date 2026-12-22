@@ -28,7 +28,7 @@ export function ReviewBoard({
       ? 100
       : Math.round(((reached - typing.missed.size) / reached) * 100);
   return (
-    <div className="flex flex-1 flex-col gap-4">
+    <div className="flex min-h-0 flex-1 flex-col gap-4">
       <div className="flex items-end justify-between">
         <h1 className="font-display text-[26px] font-semibold leading-tight">
           {label}
@@ -48,13 +48,13 @@ export function ReviewBoard({
         size="md"
         onRestart={onRestart}
       />
-      {!typing.done && (
+      {reached === 0 && (
         <p className="text-center font-bold text-lb-muted">
           Type the first letter of each word.
         </p>
       )}
       {typing.done && (
-        <div className="mt-auto pb-6">
+        <div className="mt-auto shrink-0">
           <ChunkyButton
             tone={typing.accuracy >= 90 ? "green" : "sun"}
             onClick={() => onDone(typing.accuracy, typing.correctLetters)}
