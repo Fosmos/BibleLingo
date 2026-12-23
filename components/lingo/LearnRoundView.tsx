@@ -55,7 +55,6 @@ export function LearnRoundView({
         typing={typing}
         showAhead={round.showAhead}
         hiddenAhead={round.hiddenAhead}
-        size={round.scope === "passage" ? "md" : "lg"}
         onRestart={onRestart}
       />
       <div className="mt-auto flex shrink-0 flex-col gap-3">

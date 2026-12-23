@@ -13,6 +13,8 @@ import {
   tapVerse,
   type RangeSelection,
 } from "@/lib/rangeSelection";
+import { chapterStats, memorizedVersesLabel } from "@/lib/chapterStats";
+import { ChapterStatBar } from "@/components/lingo/ChapterStatBar";
 import { Screen } from "@/components/lingo/Screen";
 import { SelectionCard } from "@/components/lingo/SelectionCard";
 
@@ -41,9 +43,9 @@ export function ChapterReader({
 }: ChapterReaderProps) {
   const { verses, failed } = useChapterVerses(book.name, chapter);
   const headings = useChapterHeadings(book.name, chapter);
-  const learned = learnedVerseWords(
-    useProgressStore((state) => state.library.passages),
-  );
+  const library = useProgressStore((state) => state.library);
+  const learned = learnedVerseWords(library.passages);
+  const stats = chapterStats(library, book.name, chapter);
   const [selection, setSelection] = useState<RangeSelection>(EMPTY);
   useEffect(() => {
     if (verses && verse)
@@ -99,6 +101,18 @@ export function ChapterReader({
         {nav(chapter - 1, <ChevronLeft size={20} />, "Previous chapter")}
         {nav(chapter + 1, <ChevronRight size={20} />, "Next chapter")}
       </div>
+      {stats && (
+        <ChapterStatBar
+          stats={stats}
+          verses={
+            verses &&
+            memorizedVersesLabel(
+              verses.map((segment) => segment.verseNumber),
+              (number) => learned.has(`${book.name}|${chapter}:${number}`),
+            )
+          }
+        />
+      )}
       <p className="-mt-2 text-sm font-bold text-lb-muted">
         Tap the first verse {known ? "you know" : "to memorize"}, then the last.
       </p>

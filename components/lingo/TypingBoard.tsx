@@ -15,7 +15,6 @@ interface TypingBoardProps {
   showAhead: (index: number) => boolean;
   // Hidden words ahead: a blank box (learn) or nothing at all (review).
   hiddenAhead: "box" | "none";
-  size?: "lg" | "md";
   // Start this stage or passage over.
   onRestart?: () => void;
 }
@@ -27,14 +26,11 @@ export function TypingBoard({
   typing,
   showAhead,
   hiddenAhead,
-  size = "lg",
   onRestart,
 }: TypingBoardProps) {
   const caret = useRef<HTMLSpanElement>(null);
   const scroller = useRef<HTMLSpanElement>(null);
   useKeepInView(scroller, caret, typing.index);
-  const text =
-    size === "lg" ? "text-[22px] leading-[1.6]" : "text-[18px] leading-[1.55]";
   const caretFor = (index: number) =>
     index === typing.index && !typing.done ? (
       <span
@@ -46,9 +42,7 @@ export function TypingBoard({
   return (
     <div className="flex min-h-0 flex-col gap-3">
       {/* A label, so tapping anywhere on the verse focuses the typing field. */}
-      <label
-        className={`relative flex min-h-24 cursor-text flex-col overflow-hidden rounded-3xl border-2 border-lb-line bg-white font-body font-bold ${text}`}
-      >
+      <label className="relative flex min-h-24 cursor-text flex-col overflow-hidden rounded-3xl border-2 border-lb-line bg-white font-body text-[18px] font-bold leading-[1.55]">
         <span
           ref={scroller}
           className="block min-h-0 overflow-y-auto overscroll-contain p-5"

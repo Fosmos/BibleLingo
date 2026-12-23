@@ -45,7 +45,6 @@ export function ReviewBoard({
         typing={typing}
         showAhead={() => false}
         hiddenAhead="none"
-        size="md"
         onRestart={onRestart}
       />
       {reached === 0 && (
