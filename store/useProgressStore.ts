@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import type { CustomClauseRole, LocationTagLevel, SrsBox, SrsReviewRun, UserProgress, VersePOA, VerseSegment, PathReminder, PathProgress } from "@/types";
 import { clearProgress, getDefaultProgress, loadProgress, saveProgress } from "@/lib/storage";
-import { syncProgressToServer } from "@/lib/accountApiClient";
+import { syncProgressToServer } from "@/lib/progressSync";
 import { useAuthStore } from "@/store/useAuthStore";
 import { LOCAL_USER_ID } from "@/lib/authConfig";
 import { syncMemorizedEntities, addChapterVersesToEntities } from "@/lib/memorizedEntities";
@@ -97,7 +97,7 @@ export type ProgressStore = UserProgress & ProgressActions & LearnSettingsAction
 
 // Reads the signed-in user id at save time rather than threading it through every action —
 // every action runs only while signed in (AuthGate gates every route), so never null here.
-// Every write also fires a best-effort sync to the server (see lib/serverStore.ts) for real
+// Every write is also saved to the server, with retries (see lib/progressSync.ts), for real
 // accounts — never for LOCAL_USER_ID, which every device/origin shares the same constant id
 // for, so syncing it would let different devices stomp on each other's "local" progress.
 export function persist(progress: UserProgress): UserProgress {

@@ -12,8 +12,12 @@ export async function GET(request: NextRequest) {
   if (!userId) {
     return NextResponse.json({ error: "Missing userId query parameter." }, { status: 400 });
   }
-  const progress = await readServerProgress(userId);
-  return NextResponse.json({ progress });
+  try {
+    return NextResponse.json({ progress: await readServerProgress(userId) });
+  } catch (error) {
+    console.error("[progress] read failed", error);
+    return NextResponse.json({ error: "Couldn't load your progress. Try again in a moment." }, { status: 502 });
+  }
 }
 
 export async function POST(request: NextRequest) {
@@ -23,6 +27,11 @@ export async function POST(request: NextRequest) {
   if (!userId || !progress) {
     return NextResponse.json({ error: "Missing userId or progress." }, { status: 400 });
   }
-  await writeServerProgress(userId, progress);
+  try {
+    await writeServerProgress(userId, progress);
+  } catch (error) {
+    console.error("[progress] save failed", error);
+    return NextResponse.json({ error: "Couldn't save your progress." }, { status: 502 });
+  }
   return NextResponse.json({ ok: true });
 }

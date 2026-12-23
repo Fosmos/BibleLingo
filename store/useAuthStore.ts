@@ -1,7 +1,8 @@
 import { create } from "zustand";
 import { loadCurrentAccount, saveCurrentAccount } from "@/lib/accountStorage";
 import { signUpRequest, signInRequest, fetchServerProgress, AccountApiError, type PublicAccount } from "@/lib/accountApiClient";
-import { loadProgress, saveProgress, getDefaultProgress } from "@/lib/storage";
+import { loadProgress, loadSavedProgress, saveProgress, getDefaultProgress } from "@/lib/storage";
+import { hasUnsyncedProgress, syncProgressToServer } from "@/lib/progressSync";
 import { AUTH_REQUIRED, LOCAL_USER_ID } from "@/lib/authConfig";
 import { useProgressStore } from "@/store/useProgressStore";
 
@@ -35,10 +36,17 @@ type AuthStore = AuthState & AuthActions;
 // local is a same-origin cache of *which* account was last signed into (see
 // lib/accountStorage.ts), so a reload on the SAME origin auto-resumes without re-entering a
 // password, but a different origin just asks for the password again rather than losing data.
+const LOAD_RETRY_MS = 3000;
+
 export const useAuthStore = create<AuthStore>((set, get) => {
   async function signInAs(account: PublicAccount) {
-    const serverProgress = await fetchServerProgress(account.id);
-    if (serverProgress) {
+    // Changes the server never confirmed: this device's copy is the newer one, so keep and resend it.
+    const unsynced = hasUnsyncedProgress(account.id) ? loadSavedProgress(account.id) : null;
+    const serverProgress = unsynced ? null : await fetchServerProgress(account.id);
+    if (unsynced) {
+      useProgressStore.setState(unsynced);
+      syncProgressToServer(account.id, unsynced);
+    } else if (serverProgress) {
       // Backfilled onto the defaults, not adopted as-is — an older server-side progress
       // record can genuinely be missing a top-level field a newer client build added (see
       // lib/storage.ts's own loadProgress, which backfills the exact same way for the
@@ -47,8 +55,8 @@ export const useAuthStore = create<AuthStore>((set, get) => {
       useProgressStore.setState({ ...getDefaultProgress(), ...serverProgress });
       saveProgress(account.id, serverProgress);
     } else {
-      // Server unreachable, or (belt-and-suspenders) nothing saved yet — fall back to
-      // whatever's cached locally for this account.
+      // Nothing saved on the server yet — use whatever's cached locally for this account. (A
+      // failed load throws instead, so it can never lead to saving over the real progress.)
       useProgressStore.getState().hydrate(account.id);
     }
     saveCurrentAccount(account);
@@ -63,7 +71,15 @@ export const useAuthStore = create<AuthStore>((set, get) => {
     hydrate: async () => {
       const cached = loadCurrentAccount();
       if (cached) {
-        await signInAs(cached);
+        // Stay on the loading screen until the saved progress really loads.
+        for (;;) {
+          try {
+            await signInAs(cached);
+            return;
+          } catch {
+            await new Promise((resolve) => setTimeout(resolve, LOAD_RETRY_MS));
+          }
+        }
       } else if (AUTH_REQUIRED) {
         set({ currentUserId: null, currentUsername: null, status: "signedOut" });
       } else {

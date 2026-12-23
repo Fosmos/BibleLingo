@@ -114,44 +114,25 @@ export async function createAccount(account: AccountRecord): Promise<void> {
   await writeDiskAccounts([...accounts, account]);
 }
 
+// Null means this account truly has nothing saved. A failed read throws instead: a caller that
+// mistook it for "nothing saved" would start empty and then save that over the real progress.
 export async function readServerProgress(userId: string): Promise<UserProgress | null> {
-  if (isSupabaseConfigured) {
-    try {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/user_progress?user_id=eq.${encodeURIComponent(userId)}&select=progress`, {
-        headers: getSupabaseHeaders(),
-        cache: "no-store",
-      });
-      if (res.ok) {
-        const rows = await res.json();
-        if (rows.length > 0 && rows[0].progress) {
-          return rows[0].progress as UserProgress;
-        }
-      }
-    } catch {
-      // Fall through to disk
-    }
-  }
-  return readDiskProgress(userId);
+  if (!isSupabaseConfigured) return readDiskProgress(userId);
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/user_progress?user_id=eq.${encodeURIComponent(userId)}&select=progress`, {
+    headers: getSupabaseHeaders(),
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`Reading progress failed (${res.status}).`);
+  const rows = (await res.json()) as { progress: UserProgress | null }[];
+  return rows[0]?.progress ?? null;
 }
 
 export async function writeServerProgress(userId: string, progress: UserProgress): Promise<void> {
-  if (isSupabaseConfigured) {
-    try {
-      await fetch(`${SUPABASE_URL}/rest/v1/user_progress`, {
-        method: "POST",
-        headers: {
-          ...getSupabaseHeaders(),
-          Prefer: "resolution=merge-duplicates",
-        },
-        body: JSON.stringify({
-          user_id: userId,
-          progress: progress,
-          updated_at: new Date().toISOString(),
-        }),
-      });
-    } catch {
-      // Fall through to disk
-    }
-  }
-  await writeDiskProgress(userId, progress);
+  if (!isSupabaseConfigured) return writeDiskProgress(userId, progress);
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/user_progress`, {
+    method: "POST",
+    headers: { ...getSupabaseHeaders(), Prefer: "resolution=merge-duplicates" },
+    body: JSON.stringify({ user_id: userId, progress, updated_at: new Date().toISOString() }),
+  });
+  if (!res.ok) throw new Error(`Saving progress failed (${res.status}).`);
 }

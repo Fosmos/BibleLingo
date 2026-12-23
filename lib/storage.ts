@@ -70,15 +70,15 @@ function parseStoredProgress(raw: string): UserProgress | null {
 }
 
 export function loadProgress(userId: string): UserProgress {
-  if (typeof window === "undefined") {
-    return getDefaultProgress();
-  }
+  return loadSavedProgress(userId) ?? getDefaultProgress();
+}
+
+// This device's saved copy, or null when it has none it can read.
+export function loadSavedProgress(userId: string): UserProgress | null {
+  if (typeof window === "undefined") return null;
   const raw = window.localStorage.getItem(progressKey(userId));
-  if (!raw) {
-    return getDefaultProgress();
-  }
-  const parsed = parseStoredProgress(raw);
-  if (!parsed) return getDefaultProgress();
+  const parsed = raw ? parseStoredProgress(raw) : null;
+  if (!parsed) return null;
   // Backfill onto the defaults rather than returning the parsed blob as-is — a schema-matched
   // blob saved before a new top-level field existed (see celebratedMindMapBooks's own doc
   // comment in types/index.ts) is otherwise missing that key entirely, not just holding an old
