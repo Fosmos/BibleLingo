@@ -3,19 +3,18 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import type { BibleBook, VerseSegment } from "@/types";
+import type { BibleBook } from "@/types";
 import { useProgressStore } from "@/store/useProgressStore";
 import { learnedVerseWords } from "@/lib/libraryStats";
 import { useChapterVerses } from "@/lib/useChapterVerses";
-import { sectionsOf, useChapterHeadings } from "@/lib/useChapterHeadings";
-import {
-  inSelection,
-  tapVerse,
-  type RangeSelection,
-} from "@/lib/rangeSelection";
+import { useChapterHeadings } from "@/lib/useChapterHeadings";
 import { chapterStats, memorizedVersesLabel } from "@/lib/chapterStats";
 import { ChapterStatBar } from "@/components/lingo/ChapterStatBar";
 import { Screen } from "@/components/lingo/Screen";
+import {
+  SelectableChapter,
+  type VerseRange,
+} from "@/components/lingo/SelectableChapter";
 import { SelectionCard } from "@/components/lingo/SelectionCard";
 
 interface ChapterReaderProps {
@@ -27,14 +26,12 @@ interface ChapterReaderProps {
   known: boolean;
 }
 
-const EMPTY: RangeSelection = { from: null, to: null, slot: "from" };
-
 function readHref(book: string, chapter: number, known: boolean): string {
   return `/library/read?book=${encodeURIComponent(book)}&chapter=${chapter}${known ? "&known=1" : ""}`;
 }
 
-// A chapter to read, like a Bible app: opens at the searched verse, if any. Tap the first
-// verse to memorize, then the last, and add them. Memorized verses are highlighted light green.
+// A chapter to read, like a Bible app: opens at the searched verse, if any. Tap a verse to
+// memorize, drag the lines to take in more, and add them. Memorized verses are highlighted light green.
 export function ChapterReader({
   book,
   chapter,
@@ -46,7 +43,7 @@ export function ChapterReader({
   const library = useProgressStore((state) => state.library);
   const learned = learnedVerseWords(library.passages);
   const stats = chapterStats(library, book.name, chapter);
-  const [selection, setSelection] = useState<RangeSelection>(EMPTY);
+  const [selection, setSelection] = useState<VerseRange | null>(null);
   useEffect(() => {
     if (verses && verse)
       document.getElementById(`v${verse}`)?.scrollIntoView({ block: "center" });
@@ -63,28 +60,6 @@ export function ChapterReader({
     ) : (
       <span className="h-10 w-10" />
     );
-  const renderVerse = (segment: VerseSegment) => {
-    const ref = { chapter, verse: segment.verseNumber };
-    const picked = inSelection(selection, ref);
-    const memorized = learned.has(
-      `${book.name}|${chapter}:${segment.verseNumber}`,
-    );
-    return (
-      <span
-        key={segment.id}
-        id={`v${segment.verseNumber}`}
-        onClick={() => setSelection(tapVerse(selection, ref))}
-        className={`cursor-pointer ${picked ? "underline decoration-dotted decoration-lb-ink decoration-2 underline-offset-[6px]" : ""} ${memorized ? "bg-lb-green-soft" : segment.verseNumber === verse && !picked ? "bg-lb-sun-soft" : ""}`}
-      >
-        <sup
-          className={`mr-0.5 font-display text-xs font-semibold ${memorized ? "text-lb-green" : "text-lb-faint"}`}
-        >
-          {segment.verseNumber}
-        </sup>
-        {segment.text}{" "}
-      </span>
-    );
-  };
   return (
     <Screen>
       <div className="flex items-center gap-2">
@@ -114,7 +89,8 @@ export function ChapterReader({
         />
       )}
       <p className="-mt-2 text-sm font-bold text-lb-muted">
-        Tap the first verse {known ? "you know" : "to memorize"}, then the last.
+        Tap a verse {known ? "you know" : "to memorize"}, then drag the lines to
+        choose more.
       </p>
       {failed && (
         <p className="font-bold text-lb-orange">
@@ -124,26 +100,25 @@ export function ChapterReader({
       {!verses && !failed && (
         <p className="font-bold text-lb-muted">Loading…</p>
       )}
-      {verses &&
-        sectionsOf(verses, headings).map((section) => (
-          <section key={section.verses[0].id} className="flex flex-col gap-1">
-            {section.heading && (
-              <h2 className="pt-1 font-display text-lg font-semibold text-lb-ink">
-                {section.heading}
-              </h2>
-            )}
-            <p className="text-lg font-semibold leading-loose">
-              {section.verses.map(renderVerse)}
-            </p>
-          </section>
-        ))}
-      {selection.from && (
+      {verses && (
+        <SelectableChapter
+          verses={verses}
+          headings={headings}
+          isMemorized={(number) =>
+            learned.has(`${book.name}|${chapter}:${number}`)
+          }
+          searched={verse}
+          range={selection}
+          onSelect={setSelection}
+        />
+      )}
+      {selection && (
         <SelectionCard
           book={book.name}
-          from={selection.from}
-          to={selection.to ?? selection.from}
+          from={{ chapter, verse: selection.from }}
+          to={{ chapter, verse: selection.to }}
           known={known}
-          onClear={() => setSelection(EMPTY)}
+          onClear={() => setSelection(null)}
         />
       )}
     </Screen>

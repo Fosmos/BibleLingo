@@ -24,7 +24,7 @@ export function SelectionCard({
   onClear,
 }: SelectionCardProps) {
   return (
-    <div className="sticky bottom-20 flex flex-col gap-2 rounded-2xl border-2 border-lb-line bg-white p-3 shadow-[0_-4px_16px_rgba(28,35,51,0.06)]">
+    <div className="sticky bottom-20 z-20 flex flex-col gap-2 rounded-2xl border-2 border-lb-line bg-white p-3 shadow-[0_-4px_16px_rgba(28,35,51,0.06)]">
       <div className="flex items-center justify-between">
         <span className="font-display text-lg font-semibold">
           {rangeLabel(book, from, to)}
@@ -40,7 +40,7 @@ export function SelectionCard({
       </div>
       {from.chapter === to.chapter && from.verse === to.verse && (
         <p className="-mt-1 text-sm font-bold text-lb-muted">
-          Now tap the last verse, or add just this one.
+          Drag the lines to choose more verses.
         </p>
       )}
       {known ? (
