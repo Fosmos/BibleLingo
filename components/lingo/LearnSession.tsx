@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { LibraryPassage, VerseSegment } from "@/types";
-import { learnRounds, REVIEW_VERSES_BEFORE } from "@/lib/learnRounds";
+import { learnRounds, versesBefore } from "@/lib/learnRounds";
 import { passageWords } from "@/lib/passageWords";
 import { rangeLabel } from "@/lib/passages";
 import { addPoints, learnNextVerse } from "@/store/libraryActions";
@@ -57,10 +57,7 @@ export function LearnSession({ passage, verses }: LearnSessionProps) {
   }
 
   const newVerse = verses[learned];
-  const previous = verses.slice(
-    Math.max(0, learned - REVIEW_VERSES_BEFORE),
-    learned,
-  );
+  const previous = versesBefore(verses, learned);
   const previousLabel = previous.length
     ? rangeLabel(
         passage.book,
