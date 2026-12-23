@@ -2,12 +2,14 @@
 
 import { useProgressStore } from "@/store/useProgressStore";
 import { libraryStats } from "@/lib/libraryStats";
+import { useLearnedChapterLengths } from "@/lib/useLearnedChapterLengths";
 import { useLibraryBackfill } from "@/lib/useLibraryBackfill";
 
 // What you've memorized: whole books, whole chapters, verses and words.
 export function HomeStats() {
   const library = useProgressStore((state) => state.library);
   useLibraryBackfill();
+  useLearnedChapterLengths();
   const stats = libraryStats(library);
   const tiles = [
     { value: stats.books, label: stats.books === 1 ? "book" : "books" },

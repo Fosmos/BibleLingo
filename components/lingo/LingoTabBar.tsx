@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, BookOpen, Users, type LucideIcon } from "lucide-react";
+import { Home, BookOpen, Settings, Users, type LucideIcon } from "lucide-react";
 
 interface Tab {
   href: string;
@@ -11,7 +11,7 @@ interface Tab {
   active: boolean;
 }
 
-// The overhaul's three tabs.
+// The app's four tabs. Account pages open from Settings, so they keep it lit.
 export function LingoTabBar() {
   const pathname = usePathname();
   const tabs: Tab[] = [
@@ -28,6 +28,13 @@ export function LingoTabBar() {
       label: "Friends",
       icon: Users,
       active: pathname.startsWith("/friends"),
+    },
+    {
+      href: "/settings",
+      label: "Settings",
+      icon: Settings,
+      active:
+        pathname.startsWith("/settings") || pathname.startsWith("/profile"),
     },
   ];
   return (

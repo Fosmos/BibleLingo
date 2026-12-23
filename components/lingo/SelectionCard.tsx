@@ -38,6 +38,11 @@ export function SelectionCard({
           <X size={18} />
         </button>
       </div>
+      {from.chapter === to.chapter && from.verse === to.verse && (
+        <p className="-mt-1 text-sm font-bold text-lb-muted">
+          Now tap the last verse, or add just this one.
+        </p>
+      )}
       {known ? (
         <AddKnownButton
           key={`${from.chapter}:${from.verse}-${to.chapter}:${to.verse}`}

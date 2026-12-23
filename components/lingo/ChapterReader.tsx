@@ -19,7 +19,7 @@ import { SelectionCard } from "@/components/lingo/SelectionCard";
 interface ChapterReaderProps {
   book: BibleBook;
   chapter: number;
-  // The verse tapped in the grid: scrolled to and highlighted.
+  // The verse searched for: scrolled to and highlighted.
   verse: number | null;
   // Adding verses already memorized (from the Library's separate option).
   known: boolean;
@@ -31,8 +31,8 @@ function readHref(book: string, chapter: number, known: boolean): string {
   return `/library/read?book=${encodeURIComponent(book)}&chapter=${chapter}${known ? "&known=1" : ""}`;
 }
 
-// A chapter to read, like a Bible app: opens at the tapped verse. Tap a verse to start a
-// selection and another to end it, then add it. Memorized verses are highlighted light green.
+// A chapter to read, like a Bible app: opens at the searched verse, if any. Tap the first
+// verse to memorize, then the last, and add them. Memorized verses are highlighted light green.
 export function ChapterReader({
   book,
   chapter,
@@ -99,6 +99,9 @@ export function ChapterReader({
         {nav(chapter - 1, <ChevronLeft size={20} />, "Previous chapter")}
         {nav(chapter + 1, <ChevronRight size={20} />, "Next chapter")}
       </div>
+      <p className="-mt-2 text-sm font-bold text-lb-muted">
+        Tap the first verse {known ? "you know" : "to memorize"}, then the last.
+      </p>
       {failed && (
         <p className="font-bold text-lb-orange">
           Couldn&apos;t load this chapter.

@@ -19,8 +19,8 @@ function verseOwners(passages: LibraryPassage[]): Map<string, string> {
   return owners;
 }
 
-// What's due: the books with due verses (orange), opened like Find; tapping a due chapter or
-// verse starts its review. Review early lists every memorized book, and any of it can be reviewed.
+// What's due: the books with due verses (orange), opened like Find; tapping a due chapter
+// starts its review. Review early lists every memorized book, and any of it can be reviewed.
 export function ReviewTab() {
   const library = useProgressStore((state) => state.library);
   const [early, setEarly] = useState(false);

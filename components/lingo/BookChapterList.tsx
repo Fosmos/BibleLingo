@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
-import type { BibleBook } from "@/types";
+import type { BibleBook, VerseRef } from "@/types";
 import { useProgressStore } from "@/store/useProgressStore";
 import { learnedVerseWords } from "@/lib/libraryStats";
 import { bookSummary } from "@/lib/bookSummary";
@@ -12,14 +12,14 @@ interface BookChapterListProps {
   books: BibleBook[];
   // A book to show already open (e.g. the only match for what's typed).
   openBook?: string;
-  // A chapter typed in the search ("John 3"), shown open until another is tapped.
-  typedChapter?: number;
-  // Adding verses already memorized: verses open the reader in that mode.
+  // A reference typed in the search ("John 3"): its chapter is highlighted.
+  typed?: VerseRef;
+  // Adding verses already memorized: chapters open the reader in that mode.
   known: boolean;
   // Due verses ("book|chapter:verse"): shown orange, and each book counts what's due.
   due?: ReadonlyMap<string, unknown>;
-  // Verses that start a review when tapped ("book|chapter:verse" → passage id); a chapter with
-  // any starts a review of those passages.
+  // Reviewable verses ("book|chapter:verse" → passage id): tapping a chapter with any starts a
+  // review of those passages.
   reviewable?: Map<string, string>;
   // Label each book "Book memorized", "3 chapters, 4 verses" or "12 verses" (Memorized tab).
   summarize?: boolean;
@@ -27,12 +27,12 @@ interface BookChapterListProps {
   empty?: string;
 }
 
-// The Bible's books by testament. Tap a book for its chapters, a chapter for its verses, and a
-// verse to read the chapter from there. What's memorized shows green.
+// The Bible's books by testament. Tap a book for its chapters and a chapter to read it. What's
+// memorized shows green.
 export function BookChapterList({
   books,
   openBook,
-  typedChapter,
+  typed,
   known,
   due,
   reviewable,
@@ -42,13 +42,9 @@ export function BookChapterList({
   const passages = useProgressStore((state) => state.library.passages);
   const learned = learnedVerseWords(passages);
   const [open, setOpen] = useState<string | null>(null);
-  const [chapter, setChapter] = useState<number | null>(null);
   const current = open ?? openBook ?? null;
-  const shownChapter =
-    chapter ?? (open === null ? (typedChapter ?? null) : null);
   const toggleBook = (name: string) => {
     setOpen(current === name ? "" : name);
-    setChapter(null);
   };
   const sections = [
     {
@@ -104,20 +100,14 @@ export function BookChapterList({
                   />
                 </button>
                 {isOpen && (
-                  <>
-                    <BookChapters
-                      book={book}
-                      learned={learned}
-                      due={due}
-                      reviewable={reviewable}
-                      known={known}
-                      openChapter={shownChapter}
-                      onOpenChapter={(next) => {
-                        setOpen(book.name);
-                        setChapter(next);
-                      }}
-                    />
-                  </>
+                  <BookChapters
+                    book={book}
+                    learned={learned}
+                    due={due}
+                    reviewable={reviewable}
+                    known={known}
+                    typed={typed}
+                  />
                 )}
               </div>
             );

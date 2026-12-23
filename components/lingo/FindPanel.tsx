@@ -20,7 +20,7 @@ interface FindPanelProps {
 }
 
 // Find a passage the way Bible apps do: a search bar over the book list. Tap a book for its
-// chapters, a chapter for its verses; a full reference (John 3:16) can be added straight away.
+// chapters and a chapter to read it; a full reference (John 3:16) can be added straight away.
 export function FindPanel({
   known,
   initialQuery,
@@ -77,7 +77,7 @@ export function FindPanel({
         }
         books={books}
         openBook={books.length === 1 ? books[0].name : undefined}
-        typedChapter={parsed?.start?.chapter}
+        typed={parsed?.start ?? undefined}
         known={known}
       />
     </>

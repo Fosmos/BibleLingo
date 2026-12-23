@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { Plus, Settings } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useProgressStore } from "@/store/useProgressStore";
 import { currentPassage, duePassages } from "@/lib/passages";
 import { Screen } from "@/components/lingo/Screen";
@@ -17,11 +16,6 @@ export default function Home() {
   const passage = currentPassage(library);
   return (
     <Screen>
-      <div className="-mb-2 flex justify-end">
-        <Link href="/settings" aria-label="Settings" className="text-lb-muted">
-          <Settings size={24} />
-        </Link>
-      </div>
       <WeekStrip />
       {passage ? (
         <NewVerseCard key={passage.id} passage={passage} />
