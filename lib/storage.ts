@@ -93,7 +93,12 @@ export function saveProgress(userId: string, progress: UserProgress): void {
   if (typeof window === "undefined") {
     return;
   }
-  window.localStorage.setItem(progressKey(userId), JSON.stringify(progress));
+  try {
+    window.localStorage.setItem(progressKey(userId), JSON.stringify(progress));
+  } catch (error) {
+    // This device's storage is full. Carry on, so the change still reaches the server.
+    console.warn("[storage] Couldn't save progress on this device.", error);
+  }
 }
 
 export function clearProgress(userId: string): void {

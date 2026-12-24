@@ -2,6 +2,7 @@
 
 import { useEffect, type ReactNode } from "react";
 import { useAuthStore } from "@/store/useAuthStore";
+import { useFreshProgress } from "@/lib/useFreshProgress";
 import { AUTH_REQUIRED } from "@/lib/authConfig";
 import { ProgressInitializer } from "@/components/gamification/ProgressInitializer";
 import { LingoTabBar } from "@/components/lingo/LingoTabBar";
@@ -22,6 +23,7 @@ let hasHydrated = false;
 
 export function AuthGate({ children }: AuthGateProps) {
   const status = useAuthStore((state) => state.status);
+  useFreshProgress();
   // A LessonControlBar.tsx mounted in its docked/fill mode (Learn, SRS Review, Relearn,
   // Practice — see its own doc comment) already docks its own controls at the true screen
   // bottom, so the tab bar underneath would just sit in the way of / behind it — hidden for

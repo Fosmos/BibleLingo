@@ -37,7 +37,7 @@ export async function signInRequest(username: string, password: string): Promise
 // Null means nothing is saved for this account. A failed load throws, and must never be treated
 // as "nothing saved": the app would start empty and its next save would replace the real progress.
 export async function fetchServerProgress(userId: string): Promise<UserProgress | null> {
-  const response = await fetch(`/api/account/progress?userId=${encodeURIComponent(userId)}`).catch(() => {
+  const response = await fetch(`/api/account/progress?userId=${encodeURIComponent(userId)}`, { cache: "no-store" }).catch(() => {
     throw new AccountApiError("Couldn't reach the server. Check your connection and try again.");
   });
   const json = (await parseOrThrow(response)) as { progress?: UserProgress | null } | null;

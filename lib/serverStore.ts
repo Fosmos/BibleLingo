@@ -114,25 +114,41 @@ export async function createAccount(account: AccountRecord): Promise<void> {
   await writeDiskAccounts([...accounts, account]);
 }
 
+async function progressRequest(query: string, init: RequestInit = {}): Promise<unknown> {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/user_progress${query}`, { cache: "no-store", ...init, headers: { ...getSupabaseHeaders(), ...init.headers } });
+  if (!res.ok) throw new Error(`Progress ${init.method ?? "GET"} failed (${res.status}): ${(await res.text()).slice(0, 200)}`);
+  const body = await res.text();
+  return body ? JSON.parse(body) : null;
+}
+
+const byUser = (userId: string) => `user_id=eq.${encodeURIComponent(userId)}`;
+// An account can have several rows (saves used to add one each time), so always use the newest.
+const NEWEST = "order=updated_at.desc.nullslast&limit=1";
+
 // Null means this account truly has nothing saved. A failed read throws instead: a caller that
 // mistook it for "nothing saved" would start empty and then save that over the real progress.
 export async function readServerProgress(userId: string): Promise<UserProgress | null> {
   if (!isSupabaseConfigured) return readDiskProgress(userId);
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/user_progress?user_id=eq.${encodeURIComponent(userId)}&select=progress`, {
-    headers: getSupabaseHeaders(),
-    cache: "no-store",
-  });
-  if (!res.ok) throw new Error(`Reading progress failed (${res.status}).`);
-  const rows = (await res.json()) as { progress: UserProgress | null }[];
+  const rows = (await progressRequest(`?${byUser(userId)}&select=progress&${NEWEST}`)) as { progress: UserProgress | null }[];
   return rows[0]?.progress ?? null;
 }
 
+// Updates the account's newest row, or adds its first. It doesn't rely on an upsert, which only
+// replaces the row when user_id is the table's primary key; otherwise it's refused or adds a
+// second row. Older rows are left alone. Throws unless the save really happened.
 export async function writeServerProgress(userId: string, progress: UserProgress): Promise<void> {
   if (!isSupabaseConfigured) return writeDiskProgress(userId, progress);
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/user_progress`, {
-    method: "POST",
-    headers: { ...getSupabaseHeaders(), Prefer: "resolution=merge-duplicates" },
-    body: JSON.stringify({ user_id: userId, progress, updated_at: new Date().toISOString() }),
-  });
-  if (!res.ok) throw new Error(`Saving progress failed (${res.status}).`);
+  const row = { progress, updated_at: new Date().toISOString() };
+  const [newest] = (await progressRequest(`?${byUser(userId)}&select=updated_at&${NEWEST}`)) as { updated_at: string | null }[];
+  if (!newest) {
+    await progressRequest("", { method: "POST", body: JSON.stringify({ user_id: userId, ...row }) });
+    return;
+  }
+  const at = newest.updated_at === null ? "is.null" : `eq.${encodeURIComponent(newest.updated_at)}`;
+  const updated = (await progressRequest(`?${byUser(userId)}&updated_at=${at}&select=user_id`, {
+    method: "PATCH",
+    headers: { Prefer: "return=representation" },
+    body: JSON.stringify(row),
+  })) as unknown[];
+  if (!updated?.length) throw new Error("Progress wasn't updated: the row changed meanwhile, or the table doesn't allow updates.");
 }

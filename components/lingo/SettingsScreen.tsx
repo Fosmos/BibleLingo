@@ -7,6 +7,7 @@ import { BIBLE_VERSIONS } from "@/lib/bibleVersions";
 import { libraryVersion } from "@/lib/librarySettings";
 import { setTranslation } from "@/store/libraryActions";
 import { DailyGoalPicker } from "@/components/lingo/DailyGoalPicker";
+import { SyncStatusLine } from "@/components/lingo/SyncStatusLine";
 import { Screen } from "@/components/lingo/Screen";
 
 // Translation and the daily new-verse goal.
@@ -51,6 +52,7 @@ export function SettingsScreen() {
         <span className="flex-1">Account</span>
         <ChevronRight size={20} className="text-lb-faint" />
       </Link>
+      <SyncStatusLine />
     </Screen>
   );
 }
